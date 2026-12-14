@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Multi-AI Hub" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>Multi-AI Hub — iOS Workspace</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #98a2b3;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --success: #10b981;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(19, 23, 34, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      z-index: 15;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .title-wrap {
+      text-align: center;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-wrap span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* AI Selector Strip (On Top of Stage) */
+    .ai-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      overflow-x: auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .ai-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ai-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .ai-pill.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Main Content Stage */
+    .stage {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .prompt-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .prompt-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .response-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ai-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #a7f3d0;
+    }
+
+    .response-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e6ecf5;
+      white-space: pre-wrap;
+    }
+
+    .sources-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sources-box strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      color: var(--text);
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* Bottom Single Composer */
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(19, 23, 34, 0.95);
+      border-top: 1px solid var(--border);
+      align-items: flex-end;
+    }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 42px;
+      max-height: 120px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .composer textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 42px;
+    }
+
+    /* History Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 30;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(82vw, 320px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .history-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .history-item .h-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item .h-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="historyBtn" type="button">History</button>
+      <div class="title-wrap">
+        <h1>Multi-AI Hub</h1>
+        <span id="threadSubtitle">New Chat • Free Local Workspace</span>
+      </div>
+      <button class="icon-btn primary" id="newChatBtn" type="button">+ New Chat</button>
+    </header>
+
+    <!-- AI Selector Strip right at the top -->
+    <nav class="ai-strip" id="aiStrip" aria-label="Select AI Model"></nav>
+
+    <!-- Main Response Stage -->
+    <main class="stage" id="stage"></main>
+
+    <!-- Single Chat Input Composer -->
+    <form class="composer" id="composerForm">
+      <textarea id="promptInput" rows="1" placeholder="Type once for all AIs..." required></textarea>
+      <button class="send-btn" type="submit">Ask All</button>
+    </form>
+  </div>
+
+  <!-- Chat History Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Chat History">
+    <div class="drawer-head">
+      <h2>Chat History</h2>
+      <button class="icon-btn" id="closeDrawerBtn" type="button">Close</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
+
+  <script>
+    const AI_MODELS = [
+      {
+        id: "chatgpt",
+        name: "ChatGPT",
+        style: "Structured & practical",
+        focus: "Step-by-step execution, clear frameworks, and actionable checklists.",
+        sources: "General training knowledge & structured reasoning frameworks"
+      },
+      {
+        id: "gemini",
+        name: "Gemini (U)",
+        style: "Broad & contextual",
+        focus: "Multi-angle synthesis, clear options, and practical comparisons.",
+        sources: "Broad knowledge base & comparative analysis"
+      },
+      {
+        id: "claude",
+        name: "Claude",
+        style: "Nuanced & analytical",
+        focus: "Careful trade-offs, edge cases, and crisp readable prose.",
+        sources: "Analytical reasoning & constitutional clarity principles"
+      },
+      {
+        id: "grok",
+        name: "Grok",
+        style: "Direct & candid",
+        focus: "Straight-to-the-point takeaways without fluff.",
+        sources: "Real-time / fast-moving commentary perspective"
+      },
+      {
+        id: "deepseek",
+        name: "DeepSeek",
+        style: "Technical & methodical",
+        focus: "Logic breakdown, system structure, and implementation details.",
+        sources: "Technical & algorithmic reasoning patterns"
+      },
+      {
+        id: "perplexity",
+        name: "Perplexity",
+        style: "Research & citations",
+        focus: "Key facts, verification angles, and source pointers.",
+        sources: "Reference documentation, official specs & benchmark notes"
+      }
+    ];
+
+    const STORAGE_KEY = "multi_ai_hub_threads_v1";
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.threads) && parsed.threads.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      const initialThread = createEmptyThread("New Chat");
+      return {
+        activeThreadId: initialThread.id,
+        selectedAiId: "chatgpt",
+        threads: [initialThread]
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function createEmptyThread(title = "New Chat") {
+      return {
+        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        turns: [] // { prompt, responses: { [aiId]: { text, sources } } }
+      };
+    }
+
+    function getActiveThread() {
+      return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+    }
+
+    function buildModelResponse(model, prompt) {
+      const clean = prompt.trim();
+      switch (model.id) {
+        case "chatgpt":
+          return {
+            text: `Here is a structured way to approach "${clean}":
+
+1. Clarify the core goal and exact output you need.
+2. Break the task into small, testable steps.
+3. Verify edge cases and pick the simplest working path first.
+
+If you share your constraints or target environment, I can narrow this into an exact checklist.`,
+            sources: model.sources
+          };
+        case "gemini":
+          return {
+            text: `Looking at "${clean}" from a broader angle:
+
+• Fast option: Start with the lowest-friction approach so you can test immediately.
+• Balanced option: Structure it cleanly so it stays easy to maintain or extend later.
+• Watch-out: Make sure assumptions around inputs, limits, or environment match your setup.`,
+            sources: model.sources
+          };
+        case "claude":
+          return {
+            text: `On "${clean}", the most useful distinction is between what works quickly and what holds up under real use:
+
+• Strength: Clear, low-complexity execution keeps friction low.
+• Trade-off: Shortcuts can create hidden gaps if requirements grow.
+• Practical next step: Validate the core flow first, then refine details one by one.`,
+            sources: model.sources
+          };
+        case "grok":
+          return {
+            text: `Straight take on "${clean}":
+
+Don't overcomplicate step one. Get a working baseline running fast, see where it actually breaks or feels clunky, and iterate from real usage rather than guessing upfront.`,
+            sources: model.sources
+          };
+        case "deepseek":
+          return {
+            text: `Technical breakdown for "${clean}":
+
+• Input -> Processing -> Output: Keep state predictable and isolated.
+• Failure modes: Handle empty inputs, storage limits, and unexpected states early.
+• Verification: Test each interaction path independently before combining features.`,
+            sources: model.sources
+          };
+        case "perplexity":
+          return {
+            text: `Research & verification summary for "${clean}":
+
+• Core premise: Confirm exact rules, constraints, and compatibility before committing.
+• Fact check: Cross-check platform limits and official documentation for your specific version.
+• Key takeaway: Keep a clear audit trail of assumptions and decisions.`,
+            sources: model.sources
+          };
+        default:
+          return {
+            text: `Response for "${clean}"`,
+            sources: model.sources
+          };
+      }
+    }
+
+    const aiStripEl = document.getElementById("aiStrip");
+    const stageEl = document.getElementById("stage");
+    const historyListEl = document.getElementById("historyList");
+    const drawerEl = document.getElementById("drawer");
+    const backdropEl = document.getElementById("drawerBackdrop");
+    const threadSubtitleEl = document.getElementById("threadSubtitle");
+    const promptInputEl = document.getElementById("promptInput");
+
+    function renderAiStrip() {
+      aiStripEl.innerHTML = "";
+      AI_MODELS.forEach(model => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ai-pill" + (state.selectedAiId === model.id ? " active" : "");
+        btn.innerHTML = `<span class="dot"></span><span>${model.name}</span>`;
+        btn.addEventListener("click", () => {
+          state.selectedAiId = model.id;
+          saveState();
+          renderAll();
+        });
+        aiStripEl.appendChild(btn);
+      });
+    }
+
+    function renderStage() {
+      const thread = getActiveThread();
+      const selectedModel = AI_MODELS.find(m => m.id === state.selectedAiId) || AI_MODELS[0];
+      threadSubtitleEl.textContent = `${thread.title} • Viewing ${selectedModel.name}`;
+
+      stageEl.innerHTML = "";
+
+      if (!thread.turns.length) {
+        stageEl.innerHTML = `
+          <div class="empty-state">
+            <h2>Start a New Chat</h2>
+            <p>Type once below to generate responses across all AIs, then tap any AI pill above to inspect its answer and copy it.</p>
+          </div>
+        `;
+        return;
+      }
+
+      thread.turns.forEach((turn, idx) => {
+        const resp = turn.responses[selectedModel.id] || buildModelResponse(selectedModel, turn.prompt);
+
+        const promptBox = document.createElement("div");
+        promptBox.className = "prompt-banner";
+        promptBox.innerHTML = `
+          <div class="prompt-label">Your Prompt #${idx + 1}</div>
+          <p class="prompt-text">${escapeHtml(turn.prompt)}</p>
+        `;
+
+        const card = document.createElement("article");
+        card.className = "response-card";
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="ai-meta">
+              <span class="ai-name">${selectedModel.name}</span>
+              <span class="badge">${selectedModel.style}</span>
+            </div>
+            <button class="copy-btn" type="button" data-copy-idx="${idx}">Copy</button>
+          </div>
+          <div class="response-body">${escapeHtml(resp.text)}</div>
+          <div class="sources-box">
+            <strong>Focus & Sources Angle</strong>
+            ${escapeHtml(selectedModel.focus)} — ${escapeHtml(resp.sources)}
+          </div>
+        `;
+
+        const copyBtn = card.querySelector(".copy-btn");
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(resp.text);
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = resp.text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          copyBtn.textContent = "Copied";
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            copyBtn.classList.remove("copied");
+          }, 1400);
+        });
+
+        stageEl.appendChild(promptBox);
+        stageEl.appendChild(card);
+      });
+
+      stageEl.scrollTop = stageEl.scrollHeight;
+    }
+
+    function renderHistory() {
+      historyListEl.innerHTML = "";
+      state.threads.forEach(thread => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item" + (thread.id === state.activeThreadId ? " active" : "");
+        btn.innerHTML = `
+          <div class="h-title">${escapeHtml(thread.title)}</div>
+          <div class="h-sub">${thread.turns.length} prompt(s) • ${escapeHtml(thread.updatedAt)}</div>
+        `;
+        btn.addEventListener("click", () => {
+          state.activeThreadId = thread.id;
+          saveState();
+          closeDrawer();
+          renderAll();
+        });
+        historyListEl.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      renderAiStrip();
+      renderStage();
+      renderHistory();
+    }
+
+    function openDrawer() {
+      drawerEl.classList.add("open");
+      backdropEl.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawerEl.classList.remove("open");
+      backdropEl.classList.remove("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("historyBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    backdropEl.addEventListener("click", closeDrawer);
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      const fresh = createEmptyThread("New Chat");
+      state.threads.unshift(fresh);
+      state.activeThreadId = fresh.id;
+      saveState();
+      renderAll();
+      promptInputEl.focus();
+    });
+
+    document.getElementById("composerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const text = promptInputEl.value.trim();
+      if (!text) return;
+
+      const thread = getActiveThread();
+      if (thread.turns.length === 0) {
+        thread.title = text.slice(0, 34);
+      }
+      thread.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const responses = {};
+      AI_MODELS.forEach(model => {
+        responses[model.id] = buildModelResponse(model, text);
+      });
+
+      thread.turns.push({ prompt: text, responses });
+      promptInputEl.value = "";
+      promptInputEl.style.height = "auto";
+      saveState();
+      renderAll();
+    });
+
+    promptInputEl.addEventListener("input", () => {
+      promptInputEl.style.height = "auto";
+      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 120) + "px";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
