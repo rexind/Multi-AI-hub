@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Multi-AI Hub" />
   <meta name="theme-color" content="#0b0d12" />
-  <title>Multi-AI Hub — iOS Workspace</title>
+  <title>Multi-AI Hub — Real AI Workspace</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -19,6 +19,8 @@
       --accent: #3b82f6;
       --accent-soft: rgba(59, 130, 246, 0.16);
       --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -52,12 +54,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: rgba(19, 23, 34, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      gap: 10px;
+      gap: 8px;
       z-index: 15;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .icon-btn {
@@ -65,13 +73,13 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
+      padding: 7px 10px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
 
@@ -103,7 +111,7 @@
       text-overflow: ellipsis;
     }
 
-    /* AI Selector Strip (On Top of Stage) */
+    /* AI Selector Strip */
     .ai-strip {
       display: flex;
       gap: 8px;
@@ -123,7 +131,7 @@
       background: var(--surface-2);
       color: var(--muted);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 7px 12px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
@@ -144,7 +152,25 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
+      background: #64748b;
+    }
+
+    .dot.live {
       background: var(--success);
+    }
+
+    .dot.loading {
+      background: var(--warn);
+      animation: pulse 1s infinite;
+    }
+
+    .dot.error {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
     }
 
     /* Main Content Stage */
@@ -155,6 +181,23 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .setup-banner {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .setup-banner.hidden {
+      display: none;
     }
 
     .prompt-banner {
@@ -218,6 +261,16 @@
       font-weight: 600;
     }
 
+    .badge.off {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .badge.err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
     .copy-btn {
       background: var(--surface-2);
       color: var(--text);
@@ -240,6 +293,7 @@
       line-height: 1.6;
       color: #e6ecf5;
       white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .sources-box {
@@ -257,7 +311,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 36px 18px;
+      padding: 32px 18px;
       color: var(--muted);
       background: var(--surface);
       border: 1px dashed var(--border);
@@ -271,7 +325,7 @@
     }
 
     .empty-state p {
-      margin: 0;
+      margin: 0 0 14px;
       font-size: 13.5px;
       line-height: 1.5;
     }
@@ -317,16 +371,16 @@
       height: 42px;
     }
 
-    /* History Drawer */
-    .drawer-backdrop {
+    /* Drawer & Modal */
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       z-index: 30;
     }
 
-    .drawer-backdrop.open {
+    .backdrop.open {
       display: block;
     }
 
@@ -398,20 +452,107 @@
       color: var(--muted);
       margin-top: 3px;
     }
+
+    /* API Keys Modal */
+    .modal {
+      position: fixed;
+      inset: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)) 12px;
+      max-width: 520px;
+      margin: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .key-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .key-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .key-group label span {
+      font-size: 11px;
+      font-weight: 500;
+      color: #6ee7b7;
+    }
+
+    .key-group input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+    }
+
+    .key-group input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <button class="icon-btn" id="historyBtn" type="button">History</button>
+      <div class="top-actions">
+        <button class="icon-btn" id="historyBtn" type="button">History</button>
+        <button class="icon-btn" id="keysBtn" type="button">Keys</button>
+      </div>
       <div class="title-wrap">
         <h1>Multi-AI Hub</h1>
-        <span id="threadSubtitle">New Chat • Free Local Workspace</span>
+        <span id="threadSubtitle">New Chat</span>
       </div>
-      <button class="icon-btn primary" id="newChatBtn" type="button">+ New Chat</button>
+      <button class="icon-btn primary" id="newChatBtn" type="button">+ New</button>
     </header>
 
-    <!-- AI Selector Strip right at the top -->
+    <!-- AI Selector Strip -->
     <nav class="ai-strip" id="aiStrip" aria-label="Select AI Model"></nav>
 
     <!-- Main Response Stage -->
@@ -419,13 +560,15 @@
 
     <!-- Single Chat Input Composer -->
     <form class="composer" id="composerForm">
-      <textarea id="promptInput" rows="1" placeholder="Type once for all AIs..." required></textarea>
+      <textarea id="promptInput" rows="1" placeholder="Ask once — sends to all connected AIs..." required></textarea>
       <button class="send-btn" type="submit">Ask All</button>
     </form>
   </div>
 
+  <!-- Shared Backdrop -->
+  <div class="backdrop" id="backdrop"></div>
+
   <!-- Chat History Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="drawer" aria-label="Chat History">
     <div class="drawer-head">
       <h2>Chat History</h2>
@@ -434,55 +577,130 @@
     <div class="history-list" id="historyList"></div>
   </aside>
 
+  <!-- API Keys Settings Modal -->
+  <section class="modal" id="keysModal" aria-label="API Keys Settings">
+    <div class="modal-head">
+      <h2>Connect Real AIs (Saved Only on Phone)</h2>
+      <button class="icon-btn" id="closeKeysBtn" type="button">Close</button>
+    </div>
+    <div class="modal-note">
+      Keys are stored strictly in your iPhone's local browser storage (<code>localStorage</code>) and sent directly to each official AI provider when you ask a question. Leave any box blank to skip that AI.
+    </div>
+
+    <div class="key-group">
+      <label for="key_gemini">Gemini (U) <span>Free key at aistudio.google.com</span></label>
+      <input id="key_gemini" type="password" placeholder="AIzaSy..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_groq">Grok / Fast Llama (via Groq) <span>Free key at console.groq.com</span></label>
+      <input id="key_groq" type="password" placeholder="gsk_..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_openrouter">OpenRouter (Free & Paid Models) <span>Free tier at openrouter.ai</span></label>
+      <input id="key_openrouter" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_chatgpt">ChatGPT (OpenAI) <span>platform.openai.com</span></label>
+      <input id="key_chatgpt" type="password" placeholder="sk-proj-..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_claude">Claude (Anthropic) <span>console.anthropic.com</span></label>
+      <input id="key_claude" type="password" placeholder="sk-ant-..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_deepseek">DeepSeek <span>platform.deepseek.com</span></label>
+      <input id="key_deepseek" type="password" placeholder="sk-..." autocomplete="off" />
+    </div>
+
+    <div class="key-group">
+      <label for="key_perplexity">Perplexity (Live Web Search) <span>perplexity.ai/settings/api</span></label>
+      <input id="key_perplexity" type="password" placeholder="pplx-..." autocomplete="off" />
+    </div>
+
+    <div class="modal-footer">
+      <button class="icon-btn" id="cancelKeysBtn" type="button">Cancel</button>
+      <button class="icon-btn primary" id="saveKeysBtn" type="button">Save Keys</button>
+    </div>
+  </section>
+
   <script>
     const AI_MODELS = [
       {
-        id: "chatgpt",
-        name: "ChatGPT",
-        style: "Structured & practical",
-        focus: "Step-by-step execution, clear frameworks, and actionable checklists.",
-        sources: "General training knowledge & structured reasoning frameworks"
-      },
-      {
         id: "gemini",
         name: "Gemini (U)",
-        style: "Broad & contextual",
-        focus: "Multi-angle synthesis, clear options, and practical comparisons.",
-        sources: "Broad knowledge base & comparative analysis"
+        keyField: "gemini",
+        modelLabel: "gemini-2.5-flash",
+        sources: "Google Gemini API (Live)"
+      },
+      {
+        id: "chatgpt",
+        name: "ChatGPT",
+        keyField: "chatgpt",
+        modelLabel: "gpt-4o-mini",
+        sources: "OpenAI Chat Completions API (Live)"
       },
       {
         id: "claude",
         name: "Claude",
-        style: "Nuanced & analytical",
-        focus: "Careful trade-offs, edge cases, and crisp readable prose.",
-        sources: "Analytical reasoning & constitutional clarity principles"
+        keyField: "claude",
+        modelLabel: "claude-3-5-sonnet-latest",
+        sources: "Anthropic Messages API (Live)"
       },
       {
-        id: "grok",
-        name: "Grok",
-        style: "Direct & candid",
-        focus: "Straight-to-the-point takeaways without fluff.",
-        sources: "Real-time / fast-moving commentary perspective"
+        id: "groq",
+        name: "Groq (Fast AI)",
+        keyField: "groq",
+        modelLabel: "llama-3.3-70b-versatile",
+        sources: "Groq Cloud Inference API (Live)"
       },
       {
         id: "deepseek",
         name: "DeepSeek",
-        style: "Technical & methodical",
-        focus: "Logic breakdown, system structure, and implementation details.",
-        sources: "Technical & algorithmic reasoning patterns"
+        keyField: "deepseek",
+        modelLabel: "deepseek-chat",
+        sources: "DeepSeek API (Live)"
       },
       {
         id: "perplexity",
         name: "Perplexity",
-        style: "Research & citations",
-        focus: "Key facts, verification angles, and source pointers.",
-        sources: "Reference documentation, official specs & benchmark notes"
+        keyField: "perplexity",
+        modelLabel: "sonar",
+        sources: "Perplexity Sonar Web Search API (Live)"
+      },
+      {
+        id: "openrouter",
+        name: "OpenRouter",
+        keyField: "openrouter",
+        modelLabel: "meta-llama/llama-3.3-70b-instruct:free",
+        sources: "OpenRouter Unified API (Live)"
       }
     ];
 
-    const STORAGE_KEY = "multi_ai_hub_threads_v1";
+    const STORAGE_KEY = "multi_ai_hub_live_v2";
+    const KEYS_STORAGE_KEY = "multi_ai_hub_keys_v2";
 
+    let apiKeys = loadKeys();
     let state = loadState();
+
+    function loadKeys() {
+      try {
+        return JSON.parse(localStorage.getItem(KEYS_STORAGE_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveKeysToStorage(newKeys) {
+      apiKeys = newKeys;
+      try {
+        localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(apiKeys));
+      } catch (_) {}
+    }
 
     function loadState() {
       try {
@@ -497,7 +715,7 @@
       const initialThread = createEmptyThread("New Chat");
       return {
         activeThreadId: initialThread.id,
-        selectedAiId: "chatgpt",
+        selectedAiId: "gemini",
         threads: [initialThread]
       };
     }
@@ -513,7 +731,7 @@
         id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         title,
         updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        turns: [] // { prompt, responses: { [aiId]: { text, sources } } }
+        turns: []
       };
     }
 
@@ -521,68 +739,118 @@
       return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
     }
 
-    function buildModelResponse(model, prompt) {
-      const clean = prompt.trim();
-      switch (model.id) {
-        case "chatgpt":
-          return {
-            text: `Here is a structured way to approach "${clean}":
+    function hasAnyKey() {
+      return Object.values(apiKeys).some(v => typeof v === "string" && v.trim().length > 0);
+    }
 
-1. Clarify the core goal and exact output you need.
-2. Break the task into small, testable steps.
-3. Verify edge cases and pick the simplest working path first.
+    function buildConversationMessages(thread, currentPrompt) {
+      const msgs = [];
+      thread.turns.forEach(t => {
+        msgs.push({ role: "user", content: t.prompt });
+      });
+      msgs.push({ role: "user", content: currentPrompt });
+      return msgs;
+    }
 
-If you share your constraints or target environment, I can narrow this into an exact checklist.`,
-            sources: model.sources
-          };
-        case "gemini":
-          return {
-            text: `Looking at "${clean}" from a broader angle:
+    async function callRealAI(model, thread, prompt) {
+      const key = (apiKeys[model.keyField] || "").trim();
+      if (!key) {
+        return {
+          status: "unconfigured",
+          text: `No API key added for ${model.name} yet.
 
-• Fast option: Start with the lowest-friction approach so you can test immediately.
-• Balanced option: Structure it cleanly so it stays easy to maintain or extend later.
-• Watch-out: Make sure assumptions around inputs, limits, or environment match your setup.`,
-            sources: model.sources
-          };
-        case "claude":
-          return {
-            text: `On "${clean}", the most useful distinction is between what works quickly and what holds up under real use:
+Tap "Keys" at the top left to paste your ${model.name} API key (saved privately on your phone) so this tab gives real live answers.`,
+          sources: "Not connected"
+        };
+      }
 
-• Strength: Clear, low-complexity execution keeps friction low.
-• Trade-off: Shortcuts can create hidden gaps if requirements grow.
-• Practical next step: Validate the core flow first, then refine details one by one.`,
-            sources: model.sources
-          };
-        case "grok":
-          return {
-            text: `Straight take on "${clean}":
+      const messages = buildConversationMessages(thread, prompt);
 
-Don't overcomplicate step one. Get a working baseline running fast, see where it actually breaks or feels clunky, and iterate from real usage rather than guessing upfront.`,
-            sources: model.sources
-          };
-        case "deepseek":
-          return {
-            text: `Technical breakdown for "${clean}":
+      try {
+        if (model.id === "gemini") {
+          const contents = messages.map(m => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }]
+          }));
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents })
+            }
+          );
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "No response returned.";
+          return { status: "live", text: reply, sources: model.sources };
+        }
 
-• Input -> Processing -> Output: Keep state predictable and isolated.
-• Failure modes: Handle empty inputs, storage limits, and unexpected states early.
-• Verification: Test each interaction path independently before combining features.`,
-            sources: model.sources
-          };
-        case "perplexity":
-          return {
-            text: `Research & verification summary for "${clean}":
+        if (model.id === "claude") {
+          const res = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-api-key": key,
+              "anthropic-version": "2023-06-01",
+              "anthropic-dangerous-direct-browser-access": "true"
+            },
+            body: JSON.stringify({
+              model: "claude-3-5-sonnet-latest",
+              max_tokens: 1024,
+              messages
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+          const reply = data?.content?.map(c => c.text).join("") || "No response returned.";
+          return { status: "live", text: reply, sources: model.sources };
+        }
 
-• Core premise: Confirm exact rules, constraints, and compatibility before committing.
-• Fact check: Cross-check platform limits and official documentation for your specific version.
-• Key takeaway: Keep a clear audit trail of assumptions and decisions.`,
-            sources: model.sources
-          };
-        default:
-          return {
-            text: `Response for "${clean}"`,
-            sources: model.sources
-          };
+        // OpenAI-compatible endpoints (ChatGPT, Groq, DeepSeek, Perplexity, OpenRouter)
+        const endpointMap = {
+          chatgpt: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
+          groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
+          deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat" },
+          perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar" },
+          openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free" }
+        };
+
+        const cfg = endpointMap[model.id];
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key}`
+        };
+        if (model.id === "openrouter") {
+          headers["HTTP-Referer"] = window.location.origin;
+          headers["X-Title"] = "Multi-AI Hub";
+        }
+
+        const res = await fetch(cfg.url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: cfg.model,
+            messages
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const reply = data?.choices?.[0]?.message?.content || "No response returned.";
+        const citations = Array.isArray(data?.citations) && data.citations.length
+          ? "
+
+Sources:
+" + data.citations.map((u, i) => `${i + 1}. ${u}`).join("
+")
+          : "";
+        return { status: "live", text: reply + citations, sources: model.sources };
+      } catch (err) {
+        return {
+          status: "error",
+          text: `Error from ${model.name}: ${err.message}`,
+          sources: model.sources
+        };
       }
     }
 
@@ -590,17 +858,27 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
     const stageEl = document.getElementById("stage");
     const historyListEl = document.getElementById("historyList");
     const drawerEl = document.getElementById("drawer");
-    const backdropEl = document.getElementById("drawerBackdrop");
+    const keysModalEl = document.getElementById("keysModal");
+    const backdropEl = document.getElementById("backdrop");
     const threadSubtitleEl = document.getElementById("threadSubtitle");
     const promptInputEl = document.getElementById("promptInput");
 
     function renderAiStrip() {
+      const thread = getActiveThread();
+      const latestTurn = thread.turns[thread.turns.length - 1];
+
       aiStripEl.innerHTML = "";
       AI_MODELS.forEach(model => {
+        const keySet = Boolean((apiKeys[model.keyField] || "").trim());
+        const turnResp = latestTurn?.responses?.[model.id];
+        let dotClass = keySet ? "live" : "";
+        if (turnResp?.status === "loading") dotClass = "loading";
+        if (turnResp?.status === "error") dotClass = "error";
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ai-pill" + (state.selectedAiId === model.id ? " active" : "");
-        btn.innerHTML = `<span class="dot"></span><span>${model.name}</span>`;
+        btn.innerHTML = `<span class="dot ${dotClass}"></span><span>${model.name}</span>`;
         btn.addEventListener("click", () => {
           state.selectedAiId = model.id;
           saveState();
@@ -613,22 +891,39 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
     function renderStage() {
       const thread = getActiveThread();
       const selectedModel = AI_MODELS.find(m => m.id === state.selectedAiId) || AI_MODELS[0];
-      threadSubtitleEl.textContent = `${thread.title} • Viewing ${selectedModel.name}`;
+      const connectedCount = AI_MODELS.filter(m => (apiKeys[m.keyField] || "").trim()).length;
+      threadSubtitleEl.textContent = `${thread.title} • ${connectedCount}/${AI_MODELS.length} Live`;
 
       stageEl.innerHTML = "";
 
-      if (!thread.turns.length) {
-        stageEl.innerHTML = `
-          <div class="empty-state">
-            <h2>Start a New Chat</h2>
-            <p>Type once below to generate responses across all AIs, then tap any AI pill above to inspect its answer and copy it.</p>
-          </div>
+      if (!hasAnyKey()) {
+        const banner = document.createElement("div");
+        banner.className = "setup-banner";
+        banner.innerHTML = `
+          <div><strong>Connect at least 1 real AI:</strong> Get a free Gemini key at <code>aistudio.google.com</code> and paste it in Keys.</div>
+          <button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>
         `;
+        banner.querySelector("#bannerKeysBtn").addEventListener("click", openKeysModal);
+        stageEl.appendChild(banner);
+      }
+
+      if (!thread.turns.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <h2>Real Multi-AI Workspace</h2>
+          <p>Tap <strong>Keys</strong> at the top left to connect Gemini, ChatGPT, Claude, Groq, DeepSeek, or Perplexity. Then type once below to get live answers from all connected AIs.</p>
+        `;
+        stageEl.appendChild(empty);
         return;
       }
 
       thread.turns.forEach((turn, idx) => {
-        const resp = turn.responses[selectedModel.id] || buildModelResponse(selectedModel, turn.prompt);
+        const resp = turn.responses[selectedModel.id] || {
+          status: "unconfigured",
+          text: `No response saved for ${selectedModel.name}.`,
+          sources: selectedModel.sources
+        };
 
         const promptBox = document.createElement("div");
         promptBox.className = "prompt-banner";
@@ -637,20 +932,32 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
           <p class="prompt-text">${escapeHtml(turn.prompt)}</p>
         `;
 
+        let badgeClass = "badge";
+        let badgeText = selectedModel.modelLabel;
+        if (resp.status === "loading") {
+          badgeText = "Thinking...";
+        } else if (resp.status === "unconfigured") {
+          badgeClass = "badge off";
+          badgeText = "No Key";
+        } else if (resp.status === "error") {
+          badgeClass = "badge err";
+          badgeText = "API Error";
+        }
+
         const card = document.createElement("article");
         card.className = "response-card";
         card.innerHTML = `
           <div class="card-header">
             <div class="ai-meta">
               <span class="ai-name">${selectedModel.name}</span>
-              <span class="badge">${selectedModel.style}</span>
+              <span class="${badgeClass}">${escapeHtml(badgeText)}</span>
             </div>
-            <button class="copy-btn" type="button" data-copy-idx="${idx}">Copy</button>
+            <button class="copy-btn" type="button">Copy</button>
           </div>
           <div class="response-body">${escapeHtml(resp.text)}</div>
           <div class="sources-box">
-            <strong>Focus & Sources Angle</strong>
-            ${escapeHtml(selectedModel.focus)} — ${escapeHtml(resp.sources)}
+            <strong>Provider</strong>
+            ${escapeHtml(resp.sources || selectedModel.sources)}
           </div>
         `;
 
@@ -694,7 +1001,7 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
         btn.addEventListener("click", () => {
           state.activeThreadId = thread.id;
           saveState();
-          closeDrawer();
+          closeOverlays();
           renderAll();
         });
         historyListEl.appendChild(btn);
@@ -712,8 +1019,18 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
       backdropEl.classList.add("open");
     }
 
-    function closeDrawer() {
+    function openKeysModal() {
+      AI_MODELS.forEach(m => {
+        const input = document.getElementById("key_" + m.keyField);
+        if (input) input.value = apiKeys[m.keyField] || "";
+      });
+      keysModalEl.classList.add("open");
+      backdropEl.classList.add("open");
+    }
+
+    function closeOverlays() {
       drawerEl.classList.remove("open");
+      keysModalEl.classList.remove("open");
       backdropEl.classList.remove("open");
     }
 
@@ -726,8 +1043,31 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
     }
 
     document.getElementById("historyBtn").addEventListener("click", openDrawer);
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
-    backdropEl.addEventListener("click", closeDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeOverlays);
+    document.getElementById("keysBtn").addEventListener("click", openKeysModal);
+    document.getElementById("closeKeysBtn").addEventListener("click", closeOverlays);
+    document.getElementById("cancelKeysBtn").addEventListener("click", closeOverlays);
+    backdropEl.addEventListener("click", closeOverlays);
+
+    document.getElementById("saveKeysBtn").addEventListener("click", () => {
+      const updated = {};
+      AI_MODELS.forEach(m => {
+        const input = document.getElementById("key_" + m.keyField);
+        updated[m.keyField] = input ? input.value.trim() : "";
+      });
+      saveKeysToStorage(updated);
+
+      // Auto-select first connected AI if current one has no key
+      const currentModel = AI_MODELS.find(m => m.id === state.selectedAiId);
+      if (currentModel && !updated[currentModel.keyField]) {
+        const firstLive = AI_MODELS.find(m => updated[m.keyField]);
+        if (firstLive) state.selectedAiId = firstLive.id;
+      }
+
+      saveState();
+      closeOverlays();
+      renderAll();
+    });
 
     document.getElementById("newChatBtn").addEventListener("click", () => {
       const fresh = createEmptyThread("New Chat");
@@ -738,7 +1078,7 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
       promptInputEl.focus();
     });
 
-    document.getElementById("composerForm").addEventListener("submit", e => {
+    document.getElementById("composerForm").addEventListener("submit", async e => {
       e.preventDefault();
       const text = promptInputEl.value.trim();
       if (!text) return;
@@ -749,16 +1089,38 @@ Don't overcomplicate step one. Get a working baseline running fast, see where it
       }
       thread.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-      const responses = {};
+      const initialResponses = {};
       AI_MODELS.forEach(model => {
-        responses[model.id] = buildModelResponse(model, text);
+        const keySet = Boolean((apiKeys[model.keyField] || "").trim());
+        initialResponses[model.id] = keySet
+          ? { status: "loading", text: `Asking ${model.name}...`, sources: model.sources }
+          : {
+              status: "unconfigured",
+              text: `No API key added for ${model.name} yet.
+
+Tap "Keys" at the top left to paste your ${model.name} API key so this tab gives real live answers.`,
+              sources: "Not connected"
+            };
       });
 
-      thread.turns.push({ prompt: text, responses });
+      const turn = { prompt: text, responses: initialResponses };
+      thread.turns.push(turn);
       promptInputEl.value = "";
       promptInputEl.style.height = "auto";
       saveState();
       renderAll();
+
+      // Fire real API calls in parallel for all configured AIs
+      await Promise.all(
+        AI_MODELS.map(async model => {
+          const keySet = Boolean((apiKeys[model.keyField] || "").trim());
+          if (!keySet) return;
+          const result = await callRealAI(model, thread, text);
+          turn.responses[model.id] = result;
+          saveState();
+          renderAll();
+        })
+      );
     });
 
     promptInputEl.addEventListener("input", () => {
