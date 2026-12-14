@@ -55,7 +55,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 12px;
-      background: rgba(19, 23, 34, 0.92);
+      background: rgba(19, 23, 34, 0.94);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       gap: 8px;
@@ -73,14 +73,15 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12.5px;
+      padding: 8px 11px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       white-space: nowrap;
+      touch-action: manipulation;
     }
 
     .icon-btn.primary {
@@ -140,6 +141,7 @@
       gap: 6px;
       white-space: nowrap;
       transition: all 0.15s ease;
+      touch-action: manipulation;
     }
 
     .ai-pill.active {
@@ -194,10 +196,6 @@
       gap: 10px;
       font-size: 12.5px;
       line-height: 1.4;
-    }
-
-    .setup-banner.hidden {
-      display: none;
     }
 
     .prompt-banner {
@@ -280,6 +278,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .copy-btn.copied {
@@ -325,7 +324,7 @@
     }
 
     .empty-state p {
-      margin: 0 0 14px;
+      margin: 0;
       font-size: 13.5px;
       line-height: 1.5;
     }
@@ -369,6 +368,7 @@
       font-weight: 700;
       cursor: pointer;
       height: 42px;
+      touch-action: manipulation;
     }
 
     /* Drawer & Modal */
@@ -507,6 +507,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .key-group label span {
@@ -580,25 +581,25 @@
   <!-- API Keys Settings Modal -->
   <section class="modal" id="keysModal" aria-label="API Keys Settings">
     <div class="modal-head">
-      <h2>Connect Real AIs (Saved Only on Phone)</h2>
+      <h2>Connect Real AIs</h2>
       <button class="icon-btn" id="closeKeysBtn" type="button">Close</button>
     </div>
     <div class="modal-note">
-      Keys are stored strictly in your iPhone's local browser storage (<code>localStorage</code>) and sent directly to each official AI provider when you ask a question. Leave any box blank to skip that AI.
+      Keys are saved privately inside your iPhone's browser storage (<code>localStorage</code>) and sent directly to each official AI provider. Leave any box blank to skip that AI.
     </div>
 
     <div class="key-group">
-      <label for="key_gemini">Gemini (U) <span>Free key at aistudio.google.com</span></label>
+      <label for="key_gemini">Gemini (U) <span>Free key: aistudio.google.com</span></label>
       <input id="key_gemini" type="password" placeholder="AIzaSy..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_groq">Grok / Fast Llama (via Groq) <span>Free key at console.groq.com</span></label>
+      <label for="key_groq">Groq (Fast AI) <span>Free key: console.groq.com</span></label>
       <input id="key_groq" type="password" placeholder="gsk_..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_openrouter">OpenRouter (Free & Paid Models) <span>Free tier at openrouter.ai</span></label>
+      <label for="key_openrouter">OpenRouter <span>Free models: openrouter.ai</span></label>
       <input id="key_openrouter" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
     </div>
 
@@ -618,7 +619,7 @@
     </div>
 
     <div class="key-group">
-      <label for="key_perplexity">Perplexity (Live Web Search) <span>perplexity.ai/settings/api</span></label>
+      <label for="key_perplexity">Perplexity <span>perplexity.ai/settings/api</span></label>
       <input id="key_perplexity" type="password" placeholder="pplx-..." autocomplete="off" />
     </div>
 
@@ -681,8 +682,8 @@
       }
     ];
 
-    const STORAGE_KEY = "multi_ai_hub_live_v2";
-    const KEYS_STORAGE_KEY = "multi_ai_hub_keys_v2";
+    const STORAGE_KEY = "multi_ai_hub_live_v3";
+    const KEYS_STORAGE_KEY = "multi_ai_hub_keys_v3";
 
     let apiKeys = loadKeys();
     let state = loadState();
@@ -726,27 +727,31 @@
       } catch (_) {}
     }
 
-    function createEmptyThread(title = "New Chat") {
+    function createEmptyThread(title) {
       return {
         id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title,
+        title: title || "New Chat",
         updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         turns: []
       };
     }
 
     function getActiveThread() {
-      return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+      return state.threads.find(function(t) { return t.id === state.activeThreadId; }) || state.threads[0];
     }
 
     function hasAnyKey() {
-      return Object.values(apiKeys).some(v => typeof v === "string" && v.trim().length > 0);
+      return Object.values(apiKeys).some(function(v) {
+        return typeof v === "string" && v.trim().length > 0;
+      });
     }
 
     function buildConversationMessages(thread, currentPrompt) {
       const msgs = [];
-      thread.turns.forEach(t => {
-        msgs.push({ role: "user", content: t.prompt });
+      thread.turns.forEach(function(t) {
+        if (t.prompt !== currentPrompt) {
+          msgs.push({ role: "user", content: t.prompt });
+        }
       });
       msgs.push({ role: "user", content: currentPrompt });
       return msgs;
@@ -757,9 +762,7 @@
       if (!key) {
         return {
           status: "unconfigured",
-          text: `No API key added for ${model.name} yet.
-
-Tap "Keys" at the top left to paste your ${model.name} API key (saved privately on your phone) so this tab gives real live answers.`,
+          text: "No API key added for " + model.name + " yet.\n\nTap \"Keys\" at the top left to paste your " + model.name + " API key so this tab gives real live answers.",
           sources: "Not connected"
         };
       }
@@ -768,21 +771,26 @@ Tap "Keys" at the top left to paste your ${model.name} API key (saved privately 
 
       try {
         if (model.id === "gemini") {
-          const contents = messages.map(m => ({
-            role: m.role === "assistant" ? "model" : "user",
-            parts: [{ text: m.content }]
-          }));
+          const contents = messages.map(function(m) {
+            return {
+              role: m.role === "assistant" ? "model" : "user",
+              parts: [{ text: m.content }]
+            };
+          });
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents })
+              body: JSON.stringify({ contents: contents })
             }
           );
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "No response returned.";
+          if (!res.ok) {
+            throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+          }
+          const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          const reply = parts.map(function(p) { return p.text || ""; }).join("") || "No response returned.";
           return { status: "live", text: reply, sources: model.sources };
         }
 
@@ -798,16 +806,18 @@ Tap "Keys" at the top left to paste your ${model.name} API key (saved privately 
             body: JSON.stringify({
               model: "claude-3-5-sonnet-latest",
               max_tokens: 1024,
-              messages
+              messages: messages
             })
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-          const reply = data?.content?.map(c => c.text).join("") || "No response returned.";
+          if (!res.ok) {
+            throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+          }
+          const contentArr = (data && data.content) || [];
+          const reply = contentArr.map(function(c) { return c.text || ""; }).join("") || "No response returned.";
           return { status: "live", text: reply, sources: model.sources };
         }
 
-        // OpenAI-compatible endpoints (ChatGPT, Groq, DeepSeek, Perplexity, OpenRouter)
         const endpointMap = {
           chatgpt: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
           groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
@@ -819,7 +829,7 @@ Tap "Keys" at the top left to paste your ${model.name} API key (saved privately 
         const cfg = endpointMap[model.id];
         const headers = {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${key}`
+          "Authorization": "Bearer " + key
         };
         if (model.id === "openrouter") {
           headers["HTTP-Referer"] = window.location.origin;
@@ -828,27 +838,25 @@ Tap "Keys" at the top left to paste your ${model.name} API key (saved privately 
 
         const res = await fetch(cfg.url, {
           method: "POST",
-          headers,
+          headers: headers,
           body: JSON.stringify({
             model: cfg.model,
-            messages
+            messages: messages
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        const reply = data?.choices?.[0]?.message?.content || "No response returned.";
-        const citations = Array.isArray(data?.citations) && data.citations.length
-          ? "
-
-Sources:
-" + data.citations.map((u, i) => `${i + 1}. ${u}`).join("
-")
+        if (!res.ok) {
+          throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+        }
+        const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "No response returned.";
+        const citations = Array.isArray(data && data.citations) && data.citations.length
+          ? "\n\nSources:\n" + data.citations.map(function(u, i) { return (i + 1) + ". " + u; }).join("\n")
           : "";
         return { status: "live", text: reply + citations, sources: model.sources };
       } catch (err) {
         return {
           status: "error",
-          text: `Error from ${model.name}: ${err.message}`,
+          text: "Error from " + model.name + ": " + err.message,
           sources: model.sources
         };
       }
@@ -868,18 +876,18 @@ Sources:
       const latestTurn = thread.turns[thread.turns.length - 1];
 
       aiStripEl.innerHTML = "";
-      AI_MODELS.forEach(model => {
+      AI_MODELS.forEach(function(model) {
         const keySet = Boolean((apiKeys[model.keyField] || "").trim());
-        const turnResp = latestTurn?.responses?.[model.id];
+        const turnResp = latestTurn && latestTurn.responses && latestTurn.responses[model.id];
         let dotClass = keySet ? "live" : "";
-        if (turnResp?.status === "loading") dotClass = "loading";
-        if (turnResp?.status === "error") dotClass = "error";
+        if (turnResp && turnResp.status === "loading") dotClass = "loading";
+        if (turnResp && turnResp.status === "error") dotClass = "error";
 
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ai-pill" + (state.selectedAiId === model.id ? " active" : "");
-        btn.innerHTML = `<span class="dot ${dotClass}"></span><span>${model.name}</span>`;
-        btn.addEventListener("click", () => {
+        btn.innerHTML = '<span class="dot ' + dotClass + '"></span><span>' + model.name + '</span>';
+        btn.addEventListener("click", function() {
           state.selectedAiId = model.id;
           saveState();
           renderAll();
@@ -890,19 +898,16 @@ Sources:
 
     function renderStage() {
       const thread = getActiveThread();
-      const selectedModel = AI_MODELS.find(m => m.id === state.selectedAiId) || AI_MODELS[0];
-      const connectedCount = AI_MODELS.filter(m => (apiKeys[m.keyField] || "").trim()).length;
-      threadSubtitleEl.textContent = `${thread.title} • ${connectedCount}/${AI_MODELS.length} Live`;
+      const selectedModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; }) || AI_MODELS[0];
+      const connectedCount = AI_MODELS.filter(function(m) { return (apiKeys[m.keyField] || "").trim(); }).length;
+      threadSubtitleEl.textContent = thread.title + " • " + connectedCount + "/" + AI_MODELS.length + " Live";
 
       stageEl.innerHTML = "";
 
       if (!hasAnyKey()) {
         const banner = document.createElement("div");
         banner.className = "setup-banner";
-        banner.innerHTML = `
-          <div><strong>Connect at least 1 real AI:</strong> Get a free Gemini key at <code>aistudio.google.com</code> and paste it in Keys.</div>
-          <button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>
-        `;
+        banner.innerHTML = '<div><strong>Connect at least 1 real AI:</strong> Get a free Gemini key at <code>aistudio.google.com</code> and paste it in Keys.</div><button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>';
         banner.querySelector("#bannerKeysBtn").addEventListener("click", openKeysModal);
         stageEl.appendChild(banner);
       }
@@ -910,27 +915,21 @@ Sources:
       if (!thread.turns.length) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.innerHTML = `
-          <h2>Real Multi-AI Workspace</h2>
-          <p>Tap <strong>Keys</strong> at the top left to connect Gemini, ChatGPT, Claude, Groq, DeepSeek, or Perplexity. Then type once below to get live answers from all connected AIs.</p>
-        `;
+        empty.innerHTML = '<h2>Real Multi-AI Workspace</h2><p>Tap <strong>Keys</strong> at the top left to connect Gemini, ChatGPT, Claude, Groq, DeepSeek, or Perplexity. Then type once below to get live answers from all connected AIs.</p>';
         stageEl.appendChild(empty);
         return;
       }
 
-      thread.turns.forEach((turn, idx) => {
-        const resp = turn.responses[selectedModel.id] || {
+      thread.turns.forEach(function(turn, idx) {
+        const resp = (turn.responses && turn.responses[selectedModel.id]) || {
           status: "unconfigured",
-          text: `No response saved for ${selectedModel.name}.`,
+          text: "No response saved for " + selectedModel.name + ".",
           sources: selectedModel.sources
         };
 
         const promptBox = document.createElement("div");
         promptBox.className = "prompt-banner";
-        promptBox.innerHTML = `
-          <div class="prompt-label">Your Prompt #${idx + 1}</div>
-          <p class="prompt-text">${escapeHtml(turn.prompt)}</p>
-        `;
+        promptBox.innerHTML = '<div class="prompt-label">Your Prompt #' + (idx + 1) + '</div><p class="prompt-text">' + escapeHtml(turn.prompt) + '</p>';
 
         let badgeClass = "badge";
         let badgeText = selectedModel.modelLabel;
@@ -946,23 +945,19 @@ Sources:
 
         const card = document.createElement("article");
         card.className = "response-card";
-        card.innerHTML = `
-          <div class="card-header">
-            <div class="ai-meta">
-              <span class="ai-name">${selectedModel.name}</span>
-              <span class="${badgeClass}">${escapeHtml(badgeText)}</span>
-            </div>
-            <button class="copy-btn" type="button">Copy</button>
-          </div>
-          <div class="response-body">${escapeHtml(resp.text)}</div>
-          <div class="sources-box">
-            <strong>Provider</strong>
-            ${escapeHtml(resp.sources || selectedModel.sources)}
-          </div>
-        `;
+        card.innerHTML =
+          '<div class="card-header">' +
+            '<div class="ai-meta">' +
+              '<span class="ai-name">' + selectedModel.name + '</span>' +
+              '<span class="' + badgeClass + '">' + escapeHtml(badgeText) + '</span>' +
+            '</div>' +
+            '<button class="copy-btn" type="button">Copy</button>' +
+          '</div>' +
+          '<div class="response-body">' + escapeHtml(resp.text) + '</div>' +
+          '<div class="sources-box"><strong>Provider</strong>' + escapeHtml(resp.sources || selectedModel.sources) + '</div>';
 
         const copyBtn = card.querySelector(".copy-btn");
-        copyBtn.addEventListener("click", async () => {
+        copyBtn.addEventListener("click", async function() {
           try {
             await navigator.clipboard.writeText(resp.text);
           } catch (_) {
@@ -975,7 +970,7 @@ Sources:
           }
           copyBtn.textContent = "Copied";
           copyBtn.classList.add("copied");
-          setTimeout(() => {
+          setTimeout(function() {
             copyBtn.textContent = "Copy";
             copyBtn.classList.remove("copied");
           }, 1400);
@@ -990,15 +985,14 @@ Sources:
 
     function renderHistory() {
       historyListEl.innerHTML = "";
-      state.threads.forEach(thread => {
+      state.threads.forEach(function(thread) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "history-item" + (thread.id === state.activeThreadId ? " active" : "");
-        btn.innerHTML = `
-          <div class="h-title">${escapeHtml(thread.title)}</div>
-          <div class="h-sub">${thread.turns.length} prompt(s) • ${escapeHtml(thread.updatedAt)}</div>
-        `;
-        btn.addEventListener("click", () => {
+        btn.innerHTML =
+          '<div class="h-title">' + escapeHtml(thread.title) + '</div>' +
+          '<div class="h-sub">' + thread.turns.length + ' prompt(s) • ' + escapeHtml(thread.updatedAt) + '</div>';
+        btn.addEventListener("click", function() {
           state.activeThreadId = thread.id;
           saveState();
           closeOverlays();
@@ -1020,7 +1014,7 @@ Sources:
     }
 
     function openKeysModal() {
-      AI_MODELS.forEach(m => {
+      AI_MODELS.forEach(function(m) {
         const input = document.getElementById("key_" + m.keyField);
         if (input) input.value = apiKeys[m.keyField] || "";
       });
@@ -1049,18 +1043,17 @@ Sources:
     document.getElementById("cancelKeysBtn").addEventListener("click", closeOverlays);
     backdropEl.addEventListener("click", closeOverlays);
 
-    document.getElementById("saveKeysBtn").addEventListener("click", () => {
+    document.getElementById("saveKeysBtn").addEventListener("click", function() {
       const updated = {};
-      AI_MODELS.forEach(m => {
+      AI_MODELS.forEach(function(m) {
         const input = document.getElementById("key_" + m.keyField);
         updated[m.keyField] = input ? input.value.trim() : "";
       });
       saveKeysToStorage(updated);
 
-      // Auto-select first connected AI if current one has no key
-      const currentModel = AI_MODELS.find(m => m.id === state.selectedAiId);
+      const currentModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; });
       if (currentModel && !updated[currentModel.keyField]) {
-        const firstLive = AI_MODELS.find(m => updated[m.keyField]);
+        const firstLive = AI_MODELS.find(function(m) { return updated[m.keyField]; });
         if (firstLive) state.selectedAiId = firstLive.id;
       }
 
@@ -1069,7 +1062,7 @@ Sources:
       renderAll();
     });
 
-    document.getElementById("newChatBtn").addEventListener("click", () => {
+    document.getElementById("newChatBtn").addEventListener("click", function() {
       const fresh = createEmptyThread("New Chat");
       state.threads.unshift(fresh);
       state.activeThreadId = fresh.id;
@@ -1078,7 +1071,7 @@ Sources:
       promptInputEl.focus();
     });
 
-    document.getElementById("composerForm").addEventListener("submit", async e => {
+    document.getElementById("composerForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const text = promptInputEl.value.trim();
       if (!text) return;
@@ -1090,15 +1083,13 @@ Sources:
       thread.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
       const initialResponses = {};
-      AI_MODELS.forEach(model => {
+      AI_MODELS.forEach(function(model) {
         const keySet = Boolean((apiKeys[model.keyField] || "").trim());
         initialResponses[model.id] = keySet
-          ? { status: "loading", text: `Asking ${model.name}...`, sources: model.sources }
+          ? { status: "loading", text: "Asking " + model.name + "...", sources: model.sources }
           : {
               status: "unconfigured",
-              text: `No API key added for ${model.name} yet.
-
-Tap "Keys" at the top left to paste your ${model.name} API key so this tab gives real live answers.`,
+              text: "No API key added for " + model.name + " yet.\n\nTap \"Keys\" at the top left to paste your " + model.name + " API key so this tab gives real live answers.",
               sources: "Not connected"
             };
       });
@@ -1110,9 +1101,8 @@ Tap "Keys" at the top left to paste your ${model.name} API key so this tab gives
       saveState();
       renderAll();
 
-      // Fire real API calls in parallel for all configured AIs
       await Promise.all(
-        AI_MODELS.map(async model => {
+        AI_MODELS.map(async function(model) {
           const keySet = Boolean((apiKeys[model.keyField] || "").trim());
           if (!keySet) return;
           const result = await callRealAI(model, thread, text);
@@ -1123,7 +1113,7 @@ Tap "Keys" at the top left to paste your ${model.name} API key so this tab gives
       );
     });
 
-    promptInputEl.addEventListener("input", () => {
+    promptInputEl.addEventListener("input", function() {
       promptInputEl.style.height = "auto";
       promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 120) + "px";
     });
