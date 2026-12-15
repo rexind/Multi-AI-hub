@@ -844,17 +844,18 @@
       return false;
     }
 
-    function buildConversationMessages(thread, currentEffectivePrompt, systemInstruction) {
+    function buildConversationMessages(thread, currentEffectivePrompt, systemInstruction, modelId) {
       const msgs = [];
       if (systemInstruction) {
         msgs.push({ role: "system", content: systemInstruction });
       }
+      const targetModelId = modelId || state.selectedAiId;
       const priorTurns = thread.turns.filter(function(t) {
         return (t.effectivePrompt || t.prompt) !== currentEffectivePrompt;
       }).slice(-2);
       priorTurns.forEach(function(t) {
         msgs.push({ role: "user", content: t.prompt });
-        const existingResp = t.responses && t.responses[state.selectedAiId];
+        const existingResp = t.responses && t.responses[targetModelId];
         if (existingResp && existingResp.status === "live" && existingResp.text) {
           msgs.push({ role: "assistant", content: existingResp.text.slice(0, 600) });
         }
@@ -1029,7 +1030,7 @@
         try {
           const bodyPayload = {
             contents: contents,
-            generationConfig: { maxOutputTokens: 950 }
+            generationConfig: { maxOutputTokens: 1400 }
           };
           if (systemMsg && systemMsg.content) {
             bodyPayload.systemInstruction = { parts: [{ text: systemMsg.content }] };
@@ -1134,8 +1135,8 @@
         };
       }
 
-      const styledMessages = buildConversationMessages(thread, effectivePrompt, model.stylePrompt);
-      const plainMessages = buildConversationMessages(thread, effectivePrompt, "");
+      const styledMessages = buildConversationMessages(thread, effectivePrompt, model.stylePrompt, model.id);
+      const plainMessages = buildConversationMessages(thread, effectivePrompt, "", model.id);
 
       try {
         if (model.id === "gemini") {
