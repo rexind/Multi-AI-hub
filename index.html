@@ -175,6 +175,44 @@
       50% { opacity: 0.35; }
     }
 
+    /* Mode Bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 14px;
+      background: rgba(19, 23, 34, 0.72);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .mode-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .mode-chip.on {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .mode-hint {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Main Content Stage */
     .stage {
       flex: 1;
@@ -556,12 +594,18 @@
     <!-- AI Selector Strip -->
     <nav class="ai-strip" id="aiStrip" aria-label="Select AI Model"></nav>
 
+    <!-- Prompt Format Mode Bar -->
+    <div class="mode-bar">
+      <button class="mode-chip on" id="movieModeBtn" type="button">Movie Fix Mode: ON</button>
+      <span class="mode-hint" id="movieModeHint">Input: Movie, Year, Language</span>
+    </div>
+
     <!-- Main Response Stage -->
     <main class="stage" id="stage"></main>
 
     <!-- Single Chat Input Composer -->
     <form class="composer" id="composerForm">
-      <textarea id="promptInput" rows="1" placeholder="Ask once — sends to all free & connected AIs..." required></textarea>
+      <textarea id="promptInput" rows="1" placeholder="Enter Movie, Year, Language (e.g., The Flash, 2023, English)..." required></textarea>
       <button class="send-btn" type="submit">Ask All</button>
     </form>
   </div>
@@ -585,7 +629,7 @@
       <button class="icon-btn" id="closeKeysBtn" type="button">Close</button>
     </div>
     <div class="modal-note">
-      <strong>Smart Free Routing:</strong> Dynamically discovers live free models from OpenRouter (<code>:free</code> + <code>openrouter/free</code>) and Groq so Grok, Claude, Perplexity, and OpenRouter tabs work reliably on free tiers. Keys stay strictly in your iPhone's <code>localStorage</code>.
+      Your saved keys stay untouched in <code>localStorage</code>. Free auto-routing helps tabs respond reliably without needing paid credits on every provider.
     </div>
 
     <div class="key-group">
@@ -633,7 +677,7 @@
     const QUALITY_COACH_SYSTEM =
       "You are a sharp, helpful, well-structured AI assistant. Give clear, direct, accurate answers right away. " +
       "Use clean headings or short bullet points when comparing options or explaining steps, keep prose crisp and engaging, " +
-      "and end with a practical next step or helpful follow-up without fluff.";
+      "and avoid unnecessary fluff.";
 
     const AI_MODELS = [
       {
@@ -694,6 +738,7 @@
       }
     ];
 
+    // Keep exact existing keys so saved keys and threads are never affected
     const STORAGE_KEY = "multi_ai_hub_live_v3";
     const KEYS_STORAGE_KEY = "multi_ai_hub_keys_v3";
 
@@ -701,6 +746,29 @@
     let state = loadState();
     let cachedGroqModels = null;
     let cachedOpenRouterFreeModels = null;
+
+    function buildMovieAnalysisPrompt(rawInput) {
+      return (
+        'Analyze this movie entry for a YouTube channel: "' + rawInput + '".\n' +
+        'Understand the film, release year, era context, and language if provided. Respond using these exact 4 sections and keep every point clear and practical:\n\n' +
+        '1. Actual Story & Core Purpose / Director\'s Imagination:\n' +
+        '- Summarize the actual plot clearly.\n' +
+        '- State the core purpose and what the director/writers imagined or aimed to achieve.\n\n' +
+        '2. Why It Failed or Didn\'t Work Out:\n' +
+        '- Explain the main story, execution, era/timing, audience, or box-office reasons it didn\'t click in its release period.\n\n' +
+        '3. What Can Be Made to Make This a Success <Who Can Do What?>:\n' +
+        '- Give concrete actions by role (Director/Writer, Lead/Cast, VFX/Technical/Music team, Studio/Marketing/Producer).\n\n' +
+        '4. At Least 5 Points to Make It a Better Movie:\n' +
+        '- Provide at least 5 specific, actionable creative, pacing, character, or execution improvements tailored to that film and era.'
+      );
+    }
+
+    function formatOutgoingPrompt(rawText) {
+      if (state.movieMode !== false) {
+        return buildMovieAnalysisPrompt(rawText);
+      }
+      return rawText;
+    }
 
     function loadKeys() {
       try {
@@ -723,6 +791,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.threads) && parsed.threads.length > 0) {
+            if (typeof parsed.movieMode !== "boolean") {
+              parsed.movieMode = true;
+            }
             return parsed;
           }
         }
@@ -731,6 +802,7 @@
       return {
         activeThreadId: initialThread.id,
         selectedAiId: "gemini",
+        movieMode: true,
         threads: [initialThread]
       };
     }
@@ -766,20 +838,20 @@
       const groqKey = (apiKeys.groq || "").trim();
       const gemKey = (apiKeys.gemini || "").trim();
       if (directKey) return true;
-      // Allow Grok, Claude, Perplexity, ChatGPT, DeepSeek to run via any active free key (OpenRouter, Groq, or Gemini)
       if (["groq", "claude", "perplexity", "chatgpt", "deepseek"].indexOf(model.id) !== -1 && (orKey || groqKey || gemKey)) {
         return true;
       }
       return false;
     }
 
-    // Keep recent conversation history compact (last 4 turns) so requests are much faster!
-    function buildConversationMessages(thread, currentPrompt, systemInstruction) {
+    function buildConversationMessages(thread, currentEffectivePrompt, systemInstruction) {
       const msgs = [];
       if (systemInstruction) {
         msgs.push({ role: "system", content: systemInstruction });
       }
-      const priorTurns = thread.turns.filter(function(t) { return t.prompt !== currentPrompt; }).slice(-3);
+      const priorTurns = thread.turns.filter(function(t) {
+        return (t.effectivePrompt || t.prompt) !== currentEffectivePrompt;
+      }).slice(-2);
       priorTurns.forEach(function(t) {
         msgs.push({ role: "user", content: t.prompt });
         const existingResp = t.responses && t.responses[state.selectedAiId];
@@ -787,13 +859,13 @@
           msgs.push({ role: "assistant", content: existingResp.text.slice(0, 600) });
         }
       });
-      msgs.push({ role: "user", content: currentPrompt });
+      msgs.push({ role: "user", content: currentEffectivePrompt });
       return msgs;
     }
 
     async function fetchWithTimeout(url, options, timeoutMs) {
       const controller = new AbortController();
-      const timer = setTimeout(function() { controller.abort(); }, timeoutMs || 14000);
+      const timer = setTimeout(function() { controller.abort(); }, timeoutMs || 15000);
       try {
         const res = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
         return res;
@@ -815,10 +887,10 @@
               body: JSON.stringify({
                 model: modelName,
                 messages: messages,
-                max_tokens: maxTokens || 750
+                max_tokens: maxTokens || 950
               })
             },
-            14000
+            15000
           );
           const data = await res.json();
           if (res.ok) {
@@ -884,7 +956,6 @@
       return defaults;
     }
 
-    // Dynamically pull live :free text models from OpenRouter's public /api/v1/models catalog!
     async function resolveOpenRouterFreeModels(orKey, tabHint) {
       const baseRouter = ["openrouter/free"];
       if (!cachedOpenRouterFreeModels) {
@@ -914,9 +985,8 @@
       }
 
       const pool = cachedOpenRouterFreeModels || [];
-      const ranked = [];
+      const ranked = ["openrouter/free"];
 
-      // Prioritize models matching the tab's specialty if present in live free catalog
       const keywordsByTab = {
         groq: ["llama", "gemma", "qwen", "nemotron"],
         claude: ["gemma", "nemotron", "qwen", "llama"],
@@ -925,9 +995,6 @@
         deepseek: ["nemotron", "qwen", "gemma", "llama"]
       };
       const hints = keywordsByTab[tabHint] || ["gemma", "nemotron", "qwen", "llama"];
-
-      // Always put openrouter/free first since OpenRouter's router auto-selects healthy free endpoints
-      ranked.push("openrouter/free");
 
       hints.forEach(function(kw) {
         pool.forEach(function(id) {
@@ -962,7 +1029,7 @@
         try {
           const bodyPayload = {
             contents: contents,
-            generationConfig: { maxOutputTokens: 750 }
+            generationConfig: { maxOutputTokens: 950 }
           };
           if (systemMsg && systemMsg.content) {
             bodyPayload.systemInstruction = { parts: [{ text: systemMsg.content }] };
@@ -974,7 +1041,7 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(bodyPayload)
             },
-            14000
+            15000
           );
           const data = await res.json();
           if (res.ok) {
@@ -1013,7 +1080,7 @@
         headers,
         candidates,
         messages,
-        750
+        950
       );
       const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
       return {
@@ -1042,7 +1109,7 @@
         headers,
         combined,
         messages,
-        750
+        950
       );
       const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
       return {
@@ -1053,7 +1120,7 @@
       };
     }
 
-    async function callRealAI(model, thread, prompt) {
+    async function callRealAI(model, thread, rawPrompt, effectivePrompt) {
       const directKey = (apiKeys[model.keyField] || "").trim();
       const orKey = (apiKeys.openrouter || "").trim();
       const groqKey = (apiKeys.groq || "").trim();
@@ -1067,16 +1134,14 @@
         };
       }
 
-      const styledMessages = buildConversationMessages(thread, prompt, model.stylePrompt);
-      const plainMessages = buildConversationMessages(thread, prompt, "");
+      const styledMessages = buildConversationMessages(thread, effectivePrompt, model.stylePrompt);
+      const plainMessages = buildConversationMessages(thread, effectivePrompt, "");
 
       try {
-        // 1. Gemini Tab (Free Google AI Studio Key)
         if (model.id === "gemini") {
           return await runViaGeminiFree(directKey, styledMessages, "");
         }
 
-        // 2. OpenRouter Tab (Live Free Models via OpenRouter; falls back to Groq/Gemini if OR key not set)
         if (model.id === "openrouter") {
           if (directKey) {
             return await runViaOpenRouterFree(directKey, "openrouter", styledMessages);
@@ -1089,7 +1154,6 @@
           }
         }
 
-        // 3. Grok Tab (Tries OpenRouter free router if available, or Groq free models, or Gemini free)
         if (model.id === "groq") {
           if (groqKey) {
             try {
@@ -1104,7 +1168,6 @@
           if (gemKey) return await runViaGeminiFree(gemKey, styledMessages, " (Grok Mode)");
         }
 
-        // 4. Direct Paid Key Attempt (ChatGPT, Claude, DeepSeek, Perplexity) if user supplied a direct key
         if (directKey) {
           try {
             if (model.id === "claude") {
@@ -1120,12 +1183,12 @@
                   },
                   body: JSON.stringify({
                     model: "claude-3-5-sonnet-latest",
-                    max_tokens: 750,
+                    max_tokens: 950,
                     system: model.stylePrompt,
                     messages: plainMessages
                   })
                 },
-                14000
+                15000
               );
               const data = await res.json();
               if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
@@ -1151,10 +1214,10 @@
                 body: JSON.stringify({
                   model: ep.model,
                   messages: styledMessages,
-                  max_tokens: 750
+                  max_tokens: 950
                 })
               },
-              14000
+              15000
             );
             const data = await res.json();
             if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
@@ -1163,13 +1226,9 @@
               ? "\n\nSources:\n" + data.citations.map(function(u, i) { return (i + 1) + ". " + u; }).join("\n")
               : "";
             return { status: "live", text: reply + citations, usedModel: ep.model, sources: ep.src };
-          } catch (_) {
-            // Silently route to free tiers when direct API key has no credits
-          }
+          } catch (_) {}
         }
 
-        // 5. Free Routing Chain for ChatGPT, Claude, DeepSeek, Perplexity:
-        // OpenRouter (live free models) -> Groq (free models) -> Gemini (free tier)
         if (orKey) {
           try {
             return await runViaOpenRouterFree(orKey, model.id, styledMessages);
@@ -1202,6 +1261,18 @@
     const backdropEl = document.getElementById("backdrop");
     const threadSubtitleEl = document.getElementById("threadSubtitle");
     const promptInputEl = document.getElementById("promptInput");
+    const movieModeBtnEl = document.getElementById("movieModeBtn");
+    const movieModeHintEl = document.getElementById("movieModeHint");
+
+    function renderModeBar() {
+      const isMovieOn = state.movieMode !== false;
+      movieModeBtnEl.textContent = isMovieOn ? "Movie Fix Mode: ON" : "Movie Fix Mode: OFF";
+      movieModeBtnEl.className = "mode-chip" + (isMovieOn ? " on" : "");
+      movieModeHintEl.textContent = isMovieOn ? "Input: Movie, Year, Language" : "Standard direct prompt mode";
+      promptInputEl.placeholder = isMovieOn
+        ? "Movie, Year, Language (e.g., The Flash, 2023, English)..."
+        : "Ask once — sends to all connected AIs...";
+    }
 
     function renderAiStrip() {
       const thread = getActiveThread();
@@ -1247,7 +1318,7 @@
       if (!thread.turns.length) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.innerHTML = '<h2>Fast Multi-AI Free Workspace</h2><p>Ask once below to get clear, structured responses across Gemini, ChatGPT, Claude, Grok, DeepSeek, Perplexity, and OpenRouter—then switch tabs above to read & copy.</p>';
+        empty.innerHTML = '<h2>Movie Fix Multi-AI Workspace</h2><p>Enter <strong>Movie Name, Year, Language</strong> once below—every connected AI will return the 4-part analysis so you can compare and copy the best take.</p>';
         stageEl.appendChild(empty);
         return;
       }
@@ -1335,6 +1406,7 @@
     }
 
     function renderAll() {
+      renderModeBar();
       renderAiStrip();
       renderStage();
       renderHistory();
@@ -1367,6 +1439,12 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    movieModeBtnEl.addEventListener("click", function() {
+      state.movieMode = !(state.movieMode !== false);
+      saveState();
+      renderModeBar();
+    });
 
     document.getElementById("historyBtn").addEventListener("click", openDrawer);
     document.getElementById("closeDrawerBtn").addEventListener("click", closeOverlays);
@@ -1407,12 +1485,13 @@
 
     document.getElementById("composerForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      const text = promptInputEl.value.trim();
-      if (!text) return;
+      const rawText = promptInputEl.value.trim();
+      if (!rawText) return;
 
+      const effectivePrompt = formatOutgoingPrompt(rawText);
       const thread = getActiveThread();
       if (thread.turns.length === 0) {
-        thread.title = text.slice(0, 34);
+        thread.title = rawText.slice(0, 34);
       }
       thread.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -1427,14 +1506,17 @@
             };
       });
 
-      const turn = { prompt: text, responses: initialResponses };
+      const turn = {
+        prompt: rawText,
+        effectivePrompt: effectivePrompt,
+        responses: initialResponses
+      };
       thread.turns.push(turn);
       promptInputEl.value = "";
       promptInputEl.style.height = "auto";
       saveState();
       renderAll();
 
-      // Prioritize the currently selected tab + Gemini/Groq first so you see answers immediately, then finish remaining tabs
       const orderedModels = AI_MODELS.slice().sort(function(a, b) {
         if (a.id === state.selectedAiId) return -1;
         if (b.id === state.selectedAiId) return 1;
@@ -1446,7 +1528,7 @@
       await Promise.all(
         orderedModels.map(async function(model) {
           if (!canModelRun(model)) return;
-          const result = await callRealAI(model, thread, text);
+          const result = await callRealAI(model, thread, rawText, effectivePrompt);
           turn.responses[model.id] = result;
           saveState();
           renderAll();
