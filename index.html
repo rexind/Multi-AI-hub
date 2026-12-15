@@ -561,7 +561,7 @@
 
     <!-- Single Chat Input Composer -->
     <form class="composer" id="composerForm">
-      <textarea id="promptInput" rows="1" placeholder="Ask once — sends to all connected AIs..." required></textarea>
+      <textarea id="promptInput" rows="1" placeholder="Ask once — sends to all free & connected AIs..." required></textarea>
       <button class="send-btn" type="submit">Ask All</button>
     </form>
   </div>
@@ -581,11 +581,11 @@
   <!-- API Keys Settings Modal -->
   <section class="modal" id="keysModal" aria-label="API Keys Settings">
     <div class="modal-head">
-      <h2>Connect Real AIs</h2>
+      <h2>Connect Free & Direct AIs</h2>
       <button class="icon-btn" id="closeKeysBtn" type="button">Close</button>
     </div>
     <div class="modal-note">
-      Keys are saved privately inside your iPhone's browser storage (<code>localStorage</code>) and sent directly to each official AI provider. Leave any box blank to skip that AI.
+      <strong>Free Auto-Fallback Enabled:</strong> If ChatGPT, Claude, DeepSeek, or Perplexity have no paid credits/key, they automatically run on free models via your <strong>OpenRouter</strong> or <strong>Groq</strong> key so every tab works for free. Keys stay strictly in your iPhone's <code>localStorage</code>.
     </div>
 
     <div class="key-group">
@@ -594,32 +594,32 @@
     </div>
 
     <div class="key-group">
-      <label for="key_groq">Groq (Fast AI) <span>Free key: console.groq.com</span></label>
+      <label for="key_groq">Groq (Llama / Fast AI) <span>Free key: console.groq.com</span></label>
       <input id="key_groq" type="password" placeholder="gsk_..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_openrouter">OpenRouter <span>Free models: openrouter.ai</span></label>
+      <label for="key_openrouter">OpenRouter (Powers Free Tabs) <span>Free key: openrouter.ai</span></label>
       <input id="key_openrouter" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_chatgpt">ChatGPT (OpenAI) <span>platform.openai.com</span></label>
+      <label for="key_chatgpt">ChatGPT (Optional Direct) <span>Falls back to OpenRouter/Groq free</span></label>
       <input id="key_chatgpt" type="password" placeholder="sk-proj-..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_claude">Claude (Anthropic) <span>console.anthropic.com</span></label>
+      <label for="key_claude">Claude (Optional Direct) <span>Falls back to OpenRouter/Groq free</span></label>
       <input id="key_claude" type="password" placeholder="sk-ant-..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_deepseek">DeepSeek <span>platform.deepseek.com</span></label>
+      <label for="key_deepseek">DeepSeek (Optional Direct) <span>Falls back to OpenRouter free</span></label>
       <input id="key_deepseek" type="password" placeholder="sk-..." autocomplete="off" />
     </div>
 
     <div class="key-group">
-      <label for="key_perplexity">Perplexity <span>perplexity.ai/settings/api</span></label>
+      <label for="key_perplexity">Perplexity (Optional Direct) <span>Falls back to OpenRouter free</span></label>
       <input id="key_perplexity" type="password" placeholder="pplx-..." autocomplete="off" />
     </div>
 
@@ -635,50 +635,57 @@
         id: "gemini",
         name: "Gemini (U)",
         keyField: "gemini",
-        modelLabel: "gemini-2.5-flash",
-        sources: "Google Gemini API (Live)"
+        modelLabel: "gemini-3.5-flash-lite",
+        sources: "Google Gemini API (Free Tier)",
+        personaPrompt: ""
       },
       {
         id: "chatgpt",
         name: "ChatGPT",
         keyField: "chatgpt",
-        modelLabel: "gpt-4o-mini",
-        sources: "OpenAI Chat Completions API (Live)"
+        modelLabel: "gpt-4o-mini / free fallback",
+        sources: "OpenAI API / Free OpenRouter-Groq Fallback",
+        personaPrompt: "Respond in a clear, structured, practical ChatGPT style with organized bullet points and actionable takeaways."
       },
       {
         id: "claude",
         name: "Claude",
         keyField: "claude",
-        modelLabel: "claude-3-5-sonnet-latest",
-        sources: "Anthropic Messages API (Live)"
+        modelLabel: "claude-3.5-sonnet / free fallback",
+        sources: "Anthropic API / Free OpenRouter-Groq Fallback",
+        personaPrompt: "Respond in a thoughtful, nuanced, well-reasoned Claude style that weighs key context and edge cases clearly."
       },
       {
         id: "groq",
-        name: "Groq (Fast AI)",
+        name: "Grok / Groq",
         keyField: "groq",
-        modelLabel: "llama-3.3-70b-versatile",
-        sources: "Groq Cloud Inference API (Live)"
+        modelLabel: "llama-3.1-8b-instant",
+        sources: "Groq Cloud Free Inference API",
+        personaPrompt: "Respond in a sharp, direct, no-fluff style getting straight to the core facts."
       },
       {
         id: "deepseek",
         name: "DeepSeek",
         keyField: "deepseek",
-        modelLabel: "deepseek-chat",
-        sources: "DeepSeek API (Live)"
+        modelLabel: "deepseek-chat / free fallback",
+        sources: "DeepSeek API / Free OpenRouter-Groq Fallback",
+        personaPrompt: "Respond in a methodical, analytical DeepSeek style breaking down the logic and facts step by step."
       },
       {
         id: "perplexity",
         name: "Perplexity",
         keyField: "perplexity",
-        modelLabel: "sonar",
-        sources: "Perplexity Sonar Web Search API (Live)"
+        modelLabel: "sonar / free fallback",
+        sources: "Perplexity API / Free OpenRouter-Groq Fallback",
+        personaPrompt: "Respond in an objective, fact-focused Perplexity research summary style highlighting key dates, names, and verified facts."
       },
       {
         id: "openrouter",
         name: "OpenRouter",
         keyField: "openrouter",
-        modelLabel: "meta-llama/llama-3.3-70b-instruct:free",
-        sources: "OpenRouter Unified API (Live)"
+        modelLabel: "openrouter/free",
+        sources: "OpenRouter Free Models Router",
+        personaPrompt: ""
       }
     ];
 
@@ -746,8 +753,22 @@
       });
     }
 
-    function buildConversationMessages(thread, currentPrompt) {
+    function canModelRun(model) {
+      const directKey = (apiKeys[model.keyField] || "").trim();
+      const orKey = (apiKeys.openrouter || "").trim();
+      const groqKey = (apiKeys.groq || "").trim();
+      if (directKey) return true;
+      if (["chatgpt", "claude", "deepseek", "perplexity"].indexOf(model.id) !== -1 && (orKey || groqKey)) {
+        return true;
+      }
+      return false;
+    }
+
+    function buildConversationMessages(thread, currentPrompt, systemInstruction) {
       const msgs = [];
+      if (systemInstruction) {
+        msgs.push({ role: "system", content: systemInstruction });
+      }
       thread.turns.forEach(function(t) {
         if (t.prompt !== currentPrompt) {
           msgs.push({ role: "user", content: t.prompt });
@@ -757,102 +778,285 @@
       return msgs;
     }
 
+    async function callOpenAICompatibleWithFallback(url, headers, candidateModels, messages) {
+      let lastError = "Unknown error";
+      for (let i = 0; i < candidateModels.length; i++) {
+        const modelName = candidateModels[i];
+        const res = await fetch(url, {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({
+            model: modelName,
+            messages: messages
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          return { data: data, usedModel: modelName };
+        }
+        const msg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+        lastError = msg;
+        const lower = msg.toLowerCase();
+        if (
+          lower.includes("does not exist") ||
+          lower.includes("not found") ||
+          lower.includes("not available") ||
+          lower.includes("decommissioned") ||
+          lower.includes("no endpoints found")
+        ) {
+          continue;
+        }
+        throw new Error(msg);
+      }
+      throw new Error(lastError);
+    }
+
+    let cachedGroqModels = null;
+    async function resolveGroqModels(key) {
+      if (cachedGroqModels) return cachedGroqModels;
+      const defaults = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3-32b", "gemma2-9b-it"];
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { "Authorization": "Bearer " + key }
+        });
+        if (!res.ok) return defaults;
+        const data = await res.json();
+        const list = (data && data.data) || [];
+        const chatIds = list
+          .map(function(m) { return m.id; })
+          .filter(function(id) {
+            return id && !id.includes("whisper") && !id.includes("guard") && !id.includes("tts") && !id.includes("playai");
+          });
+        if (chatIds.length > 0) {
+          const preferred = ["llama-3.1-8b-instant", "openai/gpt-oss-20b", "qwen/qwen3-32b", "llama-3.3-70b-versatile"];
+          const ordered = [];
+          preferred.forEach(function(p) {
+            if (chatIds.indexOf(p) !== -1) ordered.push(p);
+          });
+          chatIds.forEach(function(id) {
+            if (ordered.indexOf(id) === -1) ordered.push(id);
+          });
+          cachedGroqModels = ordered.slice(0, 6);
+          return cachedGroqModels;
+        }
+      } catch (_) {}
+      return defaults;
+    }
+
+    async function runViaOpenRouterFree(orKey, preferredCandidates, messages) {
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + orKey,
+        "HTTP-Referer": window.location.origin,
+        "X-Title": "Multi-AI Hub"
+      };
+      const allCandidates = preferredCandidates.concat([
+        "openrouter/free",
+        "google/gemma-3-27b-it:free",
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "qwen/qwen3-32b:free"
+      ]);
+      // Deduplicate
+      const unique = allCandidates.filter(function(item, pos) {
+        return allCandidates.indexOf(item) === pos;
+      });
+      const result = await callOpenAICompatibleWithFallback(
+        "https://openrouter.ai/api/v1/chat/completions",
+        headers,
+        unique,
+        messages
+      );
+      const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
+      return {
+        status: "live",
+        text: reply,
+        usedModel: result.usedModel + " (Free)",
+        sources: "OpenRouter Free Tier"
+      };
+    }
+
+    async function runViaGroqFree(groqKey, preferredModels, messages) {
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + groqKey
+      };
+      const available = await resolveGroqModels(groqKey);
+      const combined = [];
+      preferredModels.forEach(function(m) {
+        if (available.indexOf(m) !== -1) combined.push(m);
+      });
+      available.forEach(function(m) {
+        if (combined.indexOf(m) === -1) combined.push(m);
+      });
+      const result = await callOpenAICompatibleWithFallback(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers,
+        combined,
+        messages
+      );
+      const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
+      return {
+        status: "live",
+        text: reply,
+        usedModel: result.usedModel + " (Free)",
+        sources: "Groq Cloud Free Tier"
+      };
+    }
+
     async function callRealAI(model, thread, prompt) {
-      const key = (apiKeys[model.keyField] || "").trim();
-      if (!key) {
+      const directKey = (apiKeys[model.keyField] || "").trim();
+      const orKey = (apiKeys.openrouter || "").trim();
+      const groqKey = (apiKeys.groq || "").trim();
+
+      if (!canModelRun(model)) {
         return {
           status: "unconfigured",
-          text: "No API key added for " + model.name + " yet.\n\nTap \"Keys\" at the top left to paste your " + model.name + " API key so this tab gives real live answers.",
+          text: "No key connected for " + model.name + " yet.\n\nTap \"Keys\" at the top left and add your free Gemini, Groq, or OpenRouter key to unlock all tabs for free.",
           sources: "Not connected"
         };
       }
 
-      const messages = buildConversationMessages(thread, prompt);
-
       try {
+        // 1. Gemini (Free Google AI Studio Key)
         if (model.id === "gemini") {
+          const messages = buildConversationMessages(thread, prompt, "");
           const contents = messages.map(function(m) {
             return {
               role: m.role === "assistant" ? "model" : "user",
               parts: [{ text: m.content }]
             };
           });
-          const res = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: contents })
+          const geminiModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+          let lastErr = "Unknown Gemini error";
+          for (let i = 0; i < geminiModels.length; i++) {
+            const gm = geminiModels[i];
+            const res = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/models/" + gm + ":generateContent?key=" + encodeURIComponent(directKey),
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: contents })
+              }
+            );
+            const data = await res.json();
+            if (res.ok) {
+              const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+              const reply = parts.map(function(p) { return p.text || ""; }).join("") || "No response returned.";
+              return { status: "live", text: reply, usedModel: gm, sources: model.sources };
             }
-          );
-          const data = await res.json();
-          if (!res.ok) {
-            throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+            const errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+            lastErr = errMsg;
+            if (errMsg.toLowerCase().includes("no longer available") || errMsg.toLowerCase().includes("not found")) {
+              continue;
+            }
+            throw new Error(errMsg);
           }
-          const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-          const reply = parts.map(function(p) { return p.text || ""; }).join("") || "No response returned.";
-          return { status: "live", text: reply, sources: model.sources };
+          throw new Error(lastErr);
         }
 
-        if (model.id === "claude") {
-          const res = await fetch("https://api.anthropic.com/v1/messages", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": key,
-              "anthropic-version": "2023-06-01",
-              "anthropic-dangerous-direct-browser-access": "true"
-            },
-            body: JSON.stringify({
-              model: "claude-3-5-sonnet-latest",
-              max_tokens: 1024,
-              messages: messages
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
-          }
-          const contentArr = (data && data.content) || [];
-          const reply = contentArr.map(function(c) { return c.text || ""; }).join("") || "No response returned.";
-          return { status: "live", text: reply, sources: model.sources };
+        // 2. Groq / Grok Tab (Direct Groq Free Key)
+        if (model.id === "groq") {
+          const messages = buildConversationMessages(thread, prompt, model.personaPrompt);
+          return await runViaGroqFree(directKey, ["llama-3.1-8b-instant", "llama-3.3-70b-versatile"], messages);
         }
 
-        const endpointMap = {
-          chatgpt: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
-          groq: { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
-          deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat" },
-          perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar" },
-          openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free" }
-        };
-
-        const cfg = endpointMap[model.id];
-        const headers = {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + key
-        };
+        // 3. OpenRouter Tab (Direct OpenRouter Free Key)
         if (model.id === "openrouter") {
-          headers["HTTP-Referer"] = window.location.origin;
-          headers["X-Title"] = "Multi-AI Hub";
+          const messages = buildConversationMessages(thread, prompt, "");
+          return await runViaOpenRouterFree(directKey, ["openrouter/free"], messages);
         }
 
-        const res = await fetch(cfg.url, {
-          method: "POST",
-          headers: headers,
-          body: JSON.stringify({
-            model: cfg.model,
-            messages: messages
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+        // 4. Tabs with Direct Paid Key OR Automatic Free Fallback (ChatGPT, Claude, DeepSeek, Perplexity)
+        const messagesWithPersona = buildConversationMessages(thread, prompt, model.personaPrompt);
+        const plainMessages = buildConversationMessages(thread, prompt, "");
+
+        // Try direct paid key first if provided
+        if (directKey) {
+          try {
+            if (model.id === "claude") {
+              const res = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-api-key": directKey,
+                  "anthropic-version": "2023-06-01",
+                  "anthropic-dangerous-direct-browser-access": "true"
+                },
+                body: JSON.stringify({
+                  model: "claude-3-5-sonnet-latest",
+                  max_tokens: 1024,
+                  messages: plainMessages
+                })
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+              const contentArr = (data && data.content) || [];
+              const reply = contentArr.map(function(c) { return c.text || ""; }).join("") || "No response returned.";
+              return { status: "live", text: reply, usedModel: "claude-3-5-sonnet-latest", sources: "Anthropic Official API" };
+            }
+
+            const directEndpoints = {
+              chatgpt: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", src: "OpenAI Official API" },
+              deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", src: "DeepSeek Official API" },
+              perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar", src: "Perplexity Official API" }
+            };
+            const ep = directEndpoints[model.id];
+            const res = await fetch(ep.url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + directKey
+              },
+              body: JSON.stringify({
+                model: ep.model,
+                messages: plainMessages
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
+            const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "No response returned.";
+            const citations = Array.isArray(data && data.citations) && data.citations.length
+              ? "\n\nSources:\n" + data.citations.map(function(u, i) { return (i + 1) + ". " + u; }).join("\n")
+              : "";
+            return { status: "live", text: reply + citations, usedModel: ep.model, sources: ep.src };
+          } catch (directErr) {
+            // If direct key fails due to $0 credits/balance, automatically fall back to free OpenRouter/Groq!
+            if (!orKey && !groqKey) {
+              throw directErr;
+            }
+          }
         }
-        const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "No response returned.";
-        const citations = Array.isArray(data && data.citations) && data.citations.length
-          ? "\n\nSources:\n" + data.citations.map(function(u, i) { return (i + 1) + ". " + u; }).join("\n")
-          : "";
-        return { status: "live", text: reply + citations, sources: model.sources };
+
+        // Automatic Free Fallback via OpenRouter or Groq
+        const fallbackCandidatesByTab = {
+          chatgpt: ["openai/gpt-oss-20b:free", "openrouter/free"],
+          claude: ["anthropic/claude-3.5-haiku:free", "google/gemma-3-27b-it:free", "openrouter/free"],
+          deepseek: ["deepseek/deepseek-r1:free", "deepseek/deepseek-chat-v3-0324:free", "openrouter/free"],
+          perplexity: ["perplexity/sonar:free", "google/gemma-3-27b-it:free", "openrouter/free"]
+        };
+        const groqPreferredByTab = {
+          chatgpt: ["openai/gpt-oss-20b", "llama-3.1-8b-instant"],
+          claude: ["qwen/qwen3-32b", "llama-3.1-8b-instant"],
+          deepseek: ["qwen/qwen3-32b", "llama-3.1-8b-instant"],
+          perplexity: ["llama-3.1-8b-instant", "openai/gpt-oss-20b"]
+        };
+
+        if (orKey) {
+          try {
+            return await runViaOpenRouterFree(orKey, fallbackCandidatesByTab[model.id] || ["openrouter/free"], messagesWithPersona);
+          } catch (orErr) {
+            if (groqKey) {
+              return await runViaGroqFree(groqKey, groqPreferredByTab[model.id] || ["llama-3.1-8b-instant"], messagesWithPersona);
+            }
+            throw orErr;
+          }
+        }
+
+        if (groqKey) {
+          return await runViaGroqFree(groqKey, groqPreferredByTab[model.id] || ["llama-3.1-8b-instant"], messagesWithPersona);
+        }
+
+        throw new Error("No free fallback key available.");
       } catch (err) {
         return {
           status: "error",
@@ -877,9 +1081,9 @@
 
       aiStripEl.innerHTML = "";
       AI_MODELS.forEach(function(model) {
-        const keySet = Boolean((apiKeys[model.keyField] || "").trim());
+        const runnable = canModelRun(model);
         const turnResp = latestTurn && latestTurn.responses && latestTurn.responses[model.id];
-        let dotClass = keySet ? "live" : "";
+        let dotClass = runnable ? "live" : "";
         if (turnResp && turnResp.status === "loading") dotClass = "loading";
         if (turnResp && turnResp.status === "error") dotClass = "error";
 
@@ -899,15 +1103,15 @@
     function renderStage() {
       const thread = getActiveThread();
       const selectedModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; }) || AI_MODELS[0];
-      const connectedCount = AI_MODELS.filter(function(m) { return (apiKeys[m.keyField] || "").trim(); }).length;
-      threadSubtitleEl.textContent = thread.title + " • " + connectedCount + "/" + AI_MODELS.length + " Live";
+      const connectedCount = AI_MODELS.filter(function(m) { return canModelRun(m); }).length;
+      threadSubtitleEl.textContent = thread.title + " • " + connectedCount + "/" + AI_MODELS.length + " Active";
 
       stageEl.innerHTML = "";
 
       if (!hasAnyKey()) {
         const banner = document.createElement("div");
         banner.className = "setup-banner";
-        banner.innerHTML = '<div><strong>Connect at least 1 real AI:</strong> Get a free Gemini key at <code>aistudio.google.com</code> and paste it in Keys.</div><button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>';
+        banner.innerHTML = '<div><strong>Connect free AI keys:</strong> Add your free Gemini, Groq, or OpenRouter key in Keys to power all tabs.</div><button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>';
         banner.querySelector("#bannerKeysBtn").addEventListener("click", openKeysModal);
         stageEl.appendChild(banner);
       }
@@ -915,7 +1119,7 @@
       if (!thread.turns.length) {
         const empty = document.createElement("div");
         empty.className = "empty-state";
-        empty.innerHTML = '<h2>Real Multi-AI Workspace</h2><p>Tap <strong>Keys</strong> at the top left to connect Gemini, ChatGPT, Claude, Groq, DeepSeek, or Perplexity. Then type once below to get live answers from all connected AIs.</p>';
+        empty.innerHTML = '<h2>All-in-One Free Multi-AI Workspace</h2><p>Type once below to generate answers across Gemini, ChatGPT, Claude, Groq, DeepSeek, Perplexity, and OpenRouter—then tap any AI tab above to read & copy.</p>';
         stageEl.appendChild(empty);
         return;
       }
@@ -932,7 +1136,7 @@
         promptBox.innerHTML = '<div class="prompt-label">Your Prompt #' + (idx + 1) + '</div><p class="prompt-text">' + escapeHtml(turn.prompt) + '</p>';
 
         let badgeClass = "badge";
-        let badgeText = selectedModel.modelLabel;
+        let badgeText = resp.usedModel || selectedModel.modelLabel;
         if (resp.status === "loading") {
           badgeText = "Thinking...";
         } else if (resp.status === "unconfigured") {
@@ -1049,11 +1253,12 @@
         const input = document.getElementById("key_" + m.keyField);
         updated[m.keyField] = input ? input.value.trim() : "";
       });
+      cachedGroqModels = null;
       saveKeysToStorage(updated);
 
       const currentModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; });
-      if (currentModel && !updated[currentModel.keyField]) {
-        const firstLive = AI_MODELS.find(function(m) { return updated[m.keyField]; });
+      if (currentModel && !canModelRun(currentModel)) {
+        const firstLive = AI_MODELS.find(function(m) { return canModelRun(m); });
         if (firstLive) state.selectedAiId = firstLive.id;
       }
 
@@ -1084,12 +1289,11 @@
 
       const initialResponses = {};
       AI_MODELS.forEach(function(model) {
-        const keySet = Boolean((apiKeys[model.keyField] || "").trim());
-        initialResponses[model.id] = keySet
+        initialResponses[model.id] = canModelRun(model)
           ? { status: "loading", text: "Asking " + model.name + "...", sources: model.sources }
           : {
               status: "unconfigured",
-              text: "No API key added for " + model.name + " yet.\n\nTap \"Keys\" at the top left to paste your " + model.name + " API key so this tab gives real live answers.",
+              text: "No key connected for " + model.name + " yet.\n\nTap \"Keys\" at the top left and add your free Gemini, Groq, or OpenRouter key.",
               sources: "Not connected"
             };
       });
@@ -1103,8 +1307,7 @@
 
       await Promise.all(
         AI_MODELS.map(async function(model) {
-          const keySet = Boolean((apiKeys[model.keyField] || "").trim());
-          if (!keySet) return;
+          if (!canModelRun(model)) return;
           const result = await callRealAI(model, thread, text);
           turn.responses[model.id] = result;
           saveState();
