@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kumar AI" />
   <title>Kumar AI Studio</title>
   <style>
     :root {
@@ -18,40 +21,58 @@
       --gold-bg: rgba(245, 158, 11, 0.12);
       --danger: #ef4444;
       --success: #22c55e;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    html, body {
+      height: 100%;
+      width: 100%;
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .app {
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      padding-top: var(--safe-top);
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
     }
 
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      gap: 8px;
+      position: relative;
+      z-index: 10;
     }
 
     header h1 {
       font-size: 16px;
       font-weight: 700;
       letter-spacing: 0.2px;
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .btn {
@@ -60,21 +81,17 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
     }
 
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-    }
-
-    .btn-key {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
     }
 
     .btn-key.missing {
@@ -87,8 +104,9 @@
       display: flex;
       padding: 8px 12px 0;
       background: var(--surface);
-      gap: 8px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
     .mode-switch {
@@ -110,7 +128,7 @@
       padding: 7px 10px;
       border-radius: 7px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      touch-action: manipulation;
     }
 
     .mode-btn.active {
@@ -127,6 +145,8 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
     .model-bar::-webkit-scrollbar { display: none; }
@@ -144,7 +164,7 @@
       border: 1px solid var(--border);
       white-space: nowrap;
       cursor: pointer;
-      user-select: none;
+      touch-action: manipulation;
     }
 
     .chip.active {
@@ -161,6 +181,7 @@
 
     main {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding: 12px;
@@ -168,6 +189,8 @@
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
       align-content: start;
+      position: relative;
+      z-index: 5;
     }
 
     .card {
@@ -177,14 +200,13 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 160px;
+      min-height: 150px;
     }
 
     .card.ultimate {
       grid-column: 1 / -1;
       border: 1.5px solid var(--gold);
       background: linear-gradient(180deg, var(--gold-bg) 0%, var(--surface) 70px);
-      min-height: 180px;
     }
 
     .card-header {
@@ -214,7 +236,6 @@
     .status.loading { color: var(--accent-hover); }
     .status.done { color: var(--success); }
     .status.error { color: var(--danger); }
-    .card.ultimate .status.loading { color: #fcd34d; }
 
     .card-body {
       padding: 12px;
@@ -232,13 +253,15 @@
     }
 
     footer {
-      padding: 10px 12px calc(10px + var(--safe-bottom));
+      padding: 8px 12px calc(8px + var(--safe-bottom));
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
       align-items: flex-end;
       flex-shrink: 0;
+      position: relative;
+      z-index: 20;
     }
 
     textarea {
@@ -249,9 +272,9 @@
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 16px;
-      line-height: 1.4;
+      line-height: 1.35;
       resize: none;
-      max-height: 120px;
+      max-height: 110px;
       outline: none;
       font-family: inherit;
     }
@@ -259,21 +282,25 @@
     textarea:focus { border-color: var(--accent); }
 
     .send-btn {
-      padding: 10px 16px;
+      padding: 0 16px;
       font-size: 15px;
       border-radius: 10px;
       height: 44px;
+      flex-shrink: 0;
+      touch-action: manipulation;
     }
 
+    /* Native-feeling API Key & Settings drawer/panel (avoids iOS fixed modal touch bugs) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
+      z-index: 9999;
+      pointer-events: auto;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -285,6 +312,8 @@
       width: 100%;
       max-width: 420px;
       padding: 16px;
+      position: relative;
+      z-index: 10000;
     }
 
     .modal h2 { font-size: 16px; margin-bottom: 10px; }
@@ -294,7 +323,7 @@
     .modal input, .modal select {
       width: 100%;
       padding: 10px;
-      font-size: 15px;
+      font-size: 16px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -312,47 +341,48 @@
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
-      padding: 40px 16px;
+      padding: 36px 16px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body>
+  <div class="app" id="app">
+    <header>
+      <h1>Kumar AI Studio</h1>
+      <div class="header-actions">
+        <button type="button" class="btn" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-key" id="settingsBtn">🔑 Add API Key</button>
+      </div>
+    </header>
 
-  <header>
-    <h1>Kumar AI Studio</h1>
-    <div class="header-actions">
-      <button class="btn" id="clearBtn">Clear</button>
-      <button class="btn btn-key" id="settingsBtn">🔑 Add API Key</button>
+    <div class="mode-bar">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeMovie">🎬 Movie Analysis</button>
+        <button type="button" class="mode-btn" id="modeGeneral">💬 General Topic</button>
+      </div>
     </div>
-  </header>
 
-  <div class="mode-bar">
-    <div class="mode-switch">
-      <button class="mode-btn active" id="modeMovie">🎬 Movie Analysis</button>
-      <button class="mode-btn" id="modeGeneral">💬 General Topic</button>
-    </div>
+    <div class="model-bar" id="modelBar"></div>
+
+    <main id="grid">
+      <div class="empty-state">
+        Welcome to <strong>Kumar AI Studio</strong>.<br/><br/>
+        Tap <strong>🔑 Add API Key</strong> above to paste your OpenRouter key once.<br/>
+        Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong>, ask once, and get all 6 AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> pinned at the top.
+      </div>
+    </main>
+
+    <footer>
+      <textarea id="promptInput" rows="1" enterkeyhint="send" placeholder="Ask about a movie failure (e.g. The Flash 2023)..."></textarea>
+      <button type="button" class="btn btn-primary send-btn" id="sendBtn">Send</button>
+    </footer>
   </div>
 
-  <div class="model-bar" id="modelBar"></div>
-
-  <main id="grid">
-    <div class="empty-state">
-      Welcome to <strong>Kumar AI Studio</strong>.<br/><br/>
-      Tap <strong>🔑 Add API Key</strong> above to paste your OpenRouter key once.<br/>
-      Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong>, ask once, and get all 6 AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> pinned at the top.
-    </div>
-  </main>
-
-  <footer>
-    <textarea id="promptInput" rows="1" placeholder="Ask about a movie failure (e.g. The Flash 2023)..."></textarea>
-    <button class="btn btn-primary send-btn" id="sendBtn">Send</button>
-  </footer>
-
-  <div class="modal-backdrop" id="modal">
-    <div class="modal">
-      <h2>API Key &amp; Settings</h2>
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="modalCard">
+      <h2 id="modalTitle">API Key &amp; Settings</h2>
       <p>Your OpenRouter API key is saved privately in this browser's localStorage and sent directly to OpenRouter. Never put your real key inside your GitHub file.</p>
       <label for="apiKeyInput">OpenRouter API Key (sk-or-v1-...)</label>
       <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
@@ -366,8 +396,8 @@
       </select>
 
       <div class="modal-actions">
-        <button class="btn" id="closeModalBtn">Cancel</button>
-        <button class="btn btn-primary" id="saveKeyBtn">Save</button>
+        <button type="button" class="btn" id="closeModalBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save</button>
       </div>
     </div>
   </div>
@@ -387,6 +417,7 @@
 
     let currentMode = "movie";
 
+    const appEl = document.getElementById("app");
     const modelBar = document.getElementById("modelBar");
     const grid = document.getElementById("grid");
     const promptInput = document.getElementById("promptInput");
@@ -394,6 +425,7 @@
     const clearBtn = document.getElementById("clearBtn");
     const settingsBtn = document.getElementById("settingsBtn");
     const modal = document.getElementById("modal");
+    const modalCard = document.getElementById("modalCard");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const judgeSelect = document.getElementById("judgeSelect");
     const saveKeyBtn = document.getElementById("saveKeyBtn");
@@ -401,8 +433,27 @@
     const modeMovieBtn = document.getElementById("modeMovie");
     const modeGeneralBtn = document.getElementById("modeGeneral");
 
+    function syncViewportHeight() {
+      if (window.visualViewport) {
+        appEl.style.height = window.visualViewport.height + "px";
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+    syncViewportHeight();
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key) || ""; } catch (_) { return ""; }
+    }
+
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
     function updateKeyButtonState() {
-      const hasKey = Boolean((localStorage.getItem(STORAGE_KEY) || "").trim());
+      const hasKey = Boolean(safeStorageGet(STORAGE_KEY).trim());
       if (hasKey) {
         settingsBtn.classList.remove("missing");
         settingsBtn.textContent = "⚙️ Settings";
@@ -412,56 +463,69 @@
       }
     }
 
-    modeMovieBtn.onclick = () => {
-      currentMode = "movie";
-      modeMovieBtn.classList.add("active");
-      modeGeneralBtn.classList.remove("active");
-      promptInput.placeholder = "Ask about a movie failure (e.g. The Flash 2023)...";
-    };
+    function setMode(mode) {
+      currentMode = mode;
+      if (mode === "movie") {
+        modeMovieBtn.classList.add("active");
+        modeGeneralBtn.classList.remove("active");
+        promptInput.placeholder = "Ask about a movie failure (e.g. The Flash 2023)...";
+      } else {
+        modeGeneralBtn.classList.add("active");
+        modeMovieBtn.classList.remove("active");
+        promptInput.placeholder = "Ask any general question...";
+      }
+    }
 
-    modeGeneralBtn.onclick = () => {
-      currentMode = "general";
-      modeGeneralBtn.classList.add("active");
-      modeMovieBtn.classList.remove("active");
-      promptInput.placeholder = "Ask any general question...";
-    };
+    modeMovieBtn.addEventListener("click", () => setMode("movie"));
+    modeGeneralBtn.addEventListener("click", () => setMode("general"));
 
     function renderChips() {
       modelBar.innerHTML = "";
       MODELS.forEach((m, idx) => {
         const chip = document.createElement("button");
+        chip.type = "button";
         chip.className = "chip" + (m.enabled ? " active" : "");
         chip.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
-        chip.onclick = () => {
+        chip.addEventListener("click", () => {
           MODELS[idx].enabled = !MODELS[idx].enabled;
           renderChips();
-        };
+        });
         modelBar.appendChild(chip);
       });
     }
 
     function openSettings() {
-      apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || "";
-      judgeSelect.value = localStorage.getItem(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
+      apiKeyInput.value = safeStorageGet(STORAGE_KEY);
+      judgeSelect.value = safeStorageGet(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
       modal.classList.add("open");
     }
 
-    settingsBtn.onclick = openSettings;
-    closeModalBtn.onclick = () => modal.classList.remove("open");
-    saveKeyBtn.onclick = () => {
-      localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
-      localStorage.setItem(JUDGE_KEY, judgeSelect.value);
-      updateKeyButtonState();
+    function closeSettings() {
       modal.classList.remove("open");
-    };
+    }
 
-    clearBtn.onclick = () => {
+    settingsBtn.addEventListener("click", openSettings);
+    closeModalBtn.addEventListener("click", closeSettings);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeSettings();
+    });
+    modalCard.addEventListener("click", (e) => e.stopPropagation());
+
+    saveKeyBtn.addEventListener("click", () => {
+      safeStorageSet(STORAGE_KEY, apiKeyInput.value.trim());
+      safeStorageSet(JUDGE_KEY, judgeSelect.value);
+      updateKeyButtonState();
+      closeSettings();
+    });
+
+    clearBtn.addEventListener("click", () => {
       grid.innerHTML = `<div class="empty-state">Cleared. Switch mode or enter a new prompt below.</div>`;
-    };
+    });
 
     promptInput.addEventListener("input", () => {
       promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + "px";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 110) + "px";
+      syncViewportHeight();
     });
 
     promptInput.addEventListener("keydown", (e) => {
@@ -471,7 +535,7 @@
       }
     });
 
-    sendBtn.onclick = sendPrompt;
+    sendBtn.addEventListener("click", sendPrompt);
 
     async function callOpenRouter(modelId, messages, apiKey) {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -571,19 +635,21 @@ ${combined}` }
       const prompt = promptInput.value.trim();
       if (!prompt) return;
 
-      const apiKey = (localStorage.getItem(STORAGE_KEY) || "").trim();
+      const apiKey = safeStorageGet(STORAGE_KEY).trim();
       if (!apiKey) {
         openSettings();
         return;
       }
 
-      const judgeModelId = localStorage.getItem(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
+      const judgeModelId = safeStorageGet(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
       const activeModels = MODELS.filter(m => m.enabled);
       if (activeModels.length === 0) return;
 
       grid.innerHTML = "";
       promptInput.value = "";
       promptInput.style.height = "auto";
+      promptInput.blur();
+      syncViewportHeight();
       sendBtn.disabled = true;
 
       const ultimateCard = document.createElement("div");
