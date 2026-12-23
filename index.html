@@ -38,7 +38,7 @@
       display: flex;
       flex-direction: column;
       padding-top: var(--safe-top);
-      padding-bottom: calc(88px + var(--safe-bottom));
+      padding-bottom: calc(96px + var(--safe-bottom));
     }
 
     header {
@@ -51,15 +51,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .actions {
-      display: flex;
-      gap: 6px;
-    }
+    .title { font-size: 16px; font-weight: 700; }
+    .actions { display: flex; gap: 6px; }
 
     button {
       font-family: inherit;
@@ -244,9 +237,16 @@
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
-      padding: 36px 16px;
+      padding: 28px 16px;
       font-size: 14px;
       line-height: 1.6;
+    }
+
+    .diag {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     footer {
@@ -287,12 +287,12 @@
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="app">
     <header>
       <div class="title">Kumar AI Studio</div>
       <div class="actions">
-        <button type="button" class="btn" id="clearBtn">Clear</button>
-        <button type="button" class="btn btn-key missing" id="keyBtn">🔑 API Key</button>
+        <button type="button" class="btn" id="clearBtn" onclick="window.__kumarClear()">Clear</button>
+        <button type="button" class="btn btn-key missing" id="keyBtn" onclick="window.__kumarToggleKey()">🔑 API Key</button>
       </div>
     </header>
 
@@ -311,15 +311,15 @@
       </select>
 
       <div class="panel-row">
-        <button type="button" class="btn" id="closePanelBtn">Close</button>
-        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save</button>
+        <button type="button" class="btn" id="closePanelBtn" onclick="window.__kumarToggleKey(false)">Close</button>
+        <button type="button" class="btn btn-primary" id="saveKeyBtn" onclick="window.__kumarSaveKey()">Save</button>
       </div>
     </section>
 
     <div class="bar" style="padding-bottom:0;border-bottom:none;">
       <div class="seg">
-        <button type="button" class="active" id="modeMovie">🎬 Movie Analysis</button>
-        <button type="button" class="btn-mode" id="modeGeneral">💬 General Topic</button>
+        <button type="button" class="active" id="modeMovie" onclick="window.__kumarSetMode('movie')">🎬 Movie Analysis</button>
+        <button type="button" id="modeGeneral" onclick="window.__kumarSetMode('general')">💬 General Topic</button>
       </div>
     </div>
 
@@ -329,255 +329,274 @@
       <div class="empty">
         Fresh build ready.<br/>
         Tap <strong>🔑 API Key</strong>, paste your <code>sk-or-v1-...</code> OpenRouter key, and send a prompt.
+        <div class="diag" id="diagLine">JS booting...</div>
       </div>
     </main>
 
     <footer>
       <textarea id="promptInput" rows="1" enterkeyhint="send" placeholder="Ask about a movie (e.g. The Flash 2023)..."></textarea>
-      <button type="button" class="btn btn-primary send" id="sendBtn">Send</button>
+      <button type="button" class="btn btn-primary send" id="sendBtn" onclick="window.__kumarRun()">Send</button>
     </footer>
   </div>
 
   <script>
-    const MODELS = [
-      { id: "openai/gpt-4o-mini", name: "ChatGPT", color: "#10a37f", on: true },
-      { id: "google/gemini-2.0-flash-001", name: "Gemini", color: "#4285f4", on: true },
-      { id: "anthropic/claude-3.5-sonnet", name: "Claude", color: "#d97757", on: true },
-      { id: "x-ai/grok-2-1212", name: "Grok", color: "#e5e7eb", on: true },
-      { id: "deepseek/deepseek-chat", name: "DeepSeek", color: "#3b82f6", on: true },
-      { id: "perplexity/sonar", name: "Perplexity", color: "#20b2aa", on: true }
-    ];
-
-    const KEY_STORAGE = "kumar_ai_openrouter_key";
-    const JUDGE_STORAGE = "kumar_ai_judge_model";
-    const mem = {};
-
-    let mode = "movie";
-
-    const keyBtn = document.getElementById("keyBtn");
-    const keyPanel = document.getElementById("keyPanel");
-    const keyInput = document.getElementById("keyInput");
-    const judgeSelect = document.getElementById("judgeSelect");
-    const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const closePanelBtn = document.getElementById("closePanelBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const modeMovie = document.getElementById("modeMovie");
-    const modeGeneral = document.getElementById("modeGeneral");
-    const chipsEl = document.getElementById("chips");
-    const gridEl = document.getElementById("grid");
-    const promptInput = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-
-    function getVal(k) {
-      try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (_) {}
-      return mem[k] || "";
-    }
-
-    function setVal(k, v) {
-      mem[k] = v;
-      try { localStorage.setItem(k, v); } catch (_) {}
-    }
-
-    function syncKeyBtn() {
-      const ok = Boolean(getVal(KEY_STORAGE).trim());
-      keyBtn.classList.toggle("missing", !ok);
-      keyBtn.textContent = ok ? "⚙️ API Key" : "🔑 API Key";
-    }
-
-    function renderChips() {
-      chipsEl.innerHTML = "";
-      MODELS.forEach((m, i) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (m.on ? " active" : "");
-        b.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
-        b.addEventListener("click", () => {
-          MODELS[i].on = !MODELS[i].on;
-          renderChips();
-        });
-        chipsEl.appendChild(b);
-      });
-    }
-
-    keyBtn.addEventListener("click", () => {
-      keyInput.value = getVal(KEY_STORAGE);
-      judgeSelect.value = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
-      keyPanel.classList.toggle("open");
+    window.addEventListener("error", function (ev) {
+      const d = document.getElementById("diagLine");
+      if (d) d.textContent = "JS Error: " + (ev.message || "unknown");
     });
 
-    closePanelBtn.addEventListener("click", () => keyPanel.classList.remove("open"));
+    (function () {
+      const MODELS = [
+        { id: "openai/gpt-4o-mini", name: "ChatGPT", color: "#10a37f", on: true },
+        { id: "google/gemini-2.0-flash-001", name: "Gemini", color: "#4285f4", on: true },
+        { id: "anthropic/claude-3.5-sonnet", name: "Claude", color: "#d97757", on: true },
+        { id: "x-ai/grok-2-1212", name: "Grok", color: "#e5e7eb", on: true },
+        { id: "deepseek/deepseek-chat", name: "DeepSeek", color: "#3b82f6", on: true },
+        { id: "perplexity/sonar", name: "Perplexity", color: "#20b2aa", on: true }
+      ];
 
-    saveKeyBtn.addEventListener("click", () => {
-      setVal(KEY_STORAGE, keyInput.value.trim());
-      setVal(JUDGE_STORAGE, judgeSelect.value);
-      syncKeyBtn();
-      keyPanel.classList.remove("open");
-    });
+      const KEY_STORAGE = "kumar_ai_openrouter_key";
+      const JUDGE_STORAGE = "kumar_ai_judge_model";
+      const mem = {};
+      let mode = "movie";
 
-    modeMovie.addEventListener("click", () => {
-      mode = "movie";
-      modeMovie.classList.add("active");
-      modeGeneral.classList.remove("active");
-      promptInput.placeholder = "Ask about a movie (e.g. The Flash 2023)...";
-    });
+      const keyBtn = document.getElementById("keyBtn");
+      const keyPanel = document.getElementById("keyPanel");
+      const keyInput = document.getElementById("keyInput");
+      const judgeSelect = document.getElementById("judgeSelect");
+      const modeMovie = document.getElementById("modeMovie");
+      const modeGeneral = document.getElementById("modeGeneral");
+      const chipsEl = document.getElementById("chips");
+      const gridEl = document.getElementById("grid");
+      const promptInput = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
 
-    modeGeneral.addEventListener("click", () => {
-      mode = "general";
-      modeGeneral.classList.add("active");
-      modeMovie.classList.remove("active");
-      promptInput.placeholder = "Ask any general question...";
-    });
-
-    clearBtn.addEventListener("click", () => {
-      gridEl.innerHTML = `<div class="empty">Cleared. Enter a new prompt below.</div>`;
-    });
-
-    promptInput.addEventListener("input", () => {
-      promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 110) + "px";
-    });
-
-    promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        run();
+      function setDiag(msg) {
+        const d = document.getElementById("diagLine");
+        if (d) d.textContent = msg;
       }
-    });
 
-    async function askModel(model, prompt, apiKey) {
-      const sys = mode === "movie"
-        ? "Sharp film analyst and YouTube storytelling strategist. Break down plot flaws, creative decisions, box-office reception, and better alternative directions concisely."
-        : "Helpful, accurate, concise assistant. Give a direct, well-structured answer.";
+      function getVal(k) {
+        try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (_) {}
+        return mem[k] || "";
+      }
 
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": location.href,
-          "X-Title": "Kumar AI Studio"
-        },
-        body: JSON.stringify({
-          model: model.id,
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: prompt }
-          ]
-        })
-      });
+      function setVal(k, v) {
+        mem[k] = v;
+        try { localStorage.setItem(k, v); } catch (_) {}
+      }
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
-      const data = await res.json();
-      return data.choices?.[0]?.message?.content || "No response.";
-    }
+      function syncKeyBtn() {
+        const ok = Boolean(getVal(KEY_STORAGE).trim());
+        keyBtn.classList.toggle("missing", !ok);
+        keyBtn.textContent = ok ? "⚙️ API Key" : "🔑 API Key";
+      }
 
-    async function synthesize(prompt, items, apiKey, judgeId) {
-      const good = items.filter(x => x.ok && x.text.trim());
-      if (!good.length) return "No model responses succeeded.";
+      function renderChips() {
+        chipsEl.innerHTML = "";
+        MODELS.forEach((m, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (m.on ? " active" : "");
+          b.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
+          b.onclick = function () {
+            MODELS[i].on = !MODELS[i].on;
+            renderChips();
+            setDiag("Toggled " + m.name);
+          };
+          chipsEl.appendChild(b);
+        });
+      }
 
-      const sys = mode === "movie"
-        ? "Create ONE perfected film analysis synthesis (Summary, Key Flaws, Best Alternative Direction) from the model answers without mentioning model names."
-        : "Create ONE perfected, accurate, well-structured answer from the model answers without mentioning model names.";
+      window.__kumarToggleKey = function (forceOpen) {
+        const open = typeof forceOpen === "boolean" ? forceOpen : !keyPanel.classList.contains("open");
+        if (open) {
+          keyInput.value = getVal(KEY_STORAGE);
+          judgeSelect.value = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
+          keyPanel.classList.add("open");
+          setDiag("API Key panel opened");
+        } else {
+          keyPanel.classList.remove("open");
+          setDiag("API Key panel closed");
+        }
+      };
 
-      const payload = good.map(x => `### ${x.name}
+      window.__kumarSaveKey = function () {
+        setVal(KEY_STORAGE, (keyInput.value || "").trim());
+        setVal(JUDGE_STORAGE, judgeSelect.value);
+        syncKeyBtn();
+        keyPanel.classList.remove("open");
+        setDiag("API Key saved");
+      };
+
+      window.__kumarSetMode = function (nextMode) {
+        mode = nextMode;
+        if (mode === "movie") {
+          modeMovie.classList.add("active");
+          modeGeneral.classList.remove("active");
+          promptInput.placeholder = "Ask about a movie (e.g. The Flash 2023)...";
+        } else {
+          modeGeneral.classList.add("active");
+          modeMovie.classList.remove("active");
+          promptInput.placeholder = "Ask any general question...";
+        }
+        setDiag("Mode: " + mode);
+      };
+
+      window.__kumarClear = function () {
+        gridEl.innerHTML = `<div class="empty">Cleared. Enter a new prompt below.<div class="diag" id="diagLine">Cleared</div></div>`;
+      };
+
+      async function askModel(model, prompt, apiKey) {
+        const sys = mode === "movie"
+          ? "Sharp film analyst and YouTube storytelling strategist. Break down plot flaws, creative decisions, box-office reception, and better alternative directions concisely."
+          : "Helpful, accurate, concise assistant. Give a direct, well-structured answer.";
+
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": location.href,
+            "X-Title": "Kumar AI Studio"
+          },
+          body: JSON.stringify({
+            model: model.id,
+            messages: [
+              { role: "system", content: sys },
+              { role: "user", content: prompt }
+            ]
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || "No response.";
+      }
+
+      async function synthesize(prompt, items, apiKey, judgeId) {
+        const good = items.filter(x => x.ok && x.text.trim());
+        if (!good.length) return "No model responses succeeded.";
+
+        const sys = mode === "movie"
+          ? "Create ONE perfected film analysis synthesis (Summary, Key Flaws, Best Alternative Direction) from the model answers without mentioning model names."
+          : "Create ONE perfected, accurate, well-structured answer from the model answers without mentioning model names.";
+
+        const payload = good.map(x => `### ${x.name}
 ${x.text}`).join("
 
 ---
 
 ");
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": location.href,
-          "X-Title": "Kumar AI Studio"
-        },
-        body: JSON.stringify({
-          model: judgeId,
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: `Question:
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": location.href,
+            "X-Title": "Kumar AI Studio"
+          },
+          body: JSON.stringify({
+            model: judgeId,
+            messages: [
+              { role: "system", content: sys },
+              { role: "user", content: `Question:
 ${prompt}
 
 Answers:
 ${payload}` }
-          ]
-        })
+            ]
+          })
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || "No synthesis returned.";
+      }
+
+      window.__kumarRun = async function () {
+        const prompt = (promptInput.value || "").trim();
+        if (!prompt) {
+          setDiag("Type a prompt first");
+          return;
+        }
+
+        const apiKey = getVal(KEY_STORAGE).trim();
+        if (!apiKey) {
+          window.__kumarToggleKey(true);
+          setDiag("Add your OpenRouter key first");
+          return;
+        }
+
+        const active = MODELS.filter(m => m.on);
+        if (!active.length) return;
+
+        gridEl.innerHTML = "";
+        promptInput.value = "";
+        promptInput.style.height = "auto";
+        promptInput.blur();
+        sendBtn.disabled = true;
+
+        const ult = document.createElement("div");
+        ult.className = "card ultimate";
+        ult.innerHTML = `<div class="card-head"><span>✨ Ultimate Answer</span><span class="status run">Waiting...</span></div><div class="card-body">Collecting responses from selected models...</div>`;
+        gridEl.appendChild(ult);
+        const ultStatus = ult.querySelector(".status");
+        const ultBody = ult.querySelector(".card-body");
+
+        const results = await Promise.all(active.map(async (m) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<div class="card-head"><span>${m.name}</span><span class="status run">Thinking...</span></div><div class="card-body">...</div>`;
+          gridEl.appendChild(card);
+          const st = card.querySelector(".status");
+          const bd = card.querySelector(".card-body");
+          const t0 = performance.now();
+          try {
+            const text = await askModel(m, prompt, apiKey);
+            st.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
+            st.className = "status ok";
+            bd.textContent = text;
+            return { name: m.name, ok: true, text };
+          } catch (e) {
+            st.textContent = "Error";
+            st.className = "status err";
+            bd.textContent = e.message;
+            return { name: m.name, ok: false, text: "" };
+          }
+        }));
+
+        ultStatus.textContent = "Synthesizing...";
+        try {
+          const judgeId = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
+          ultBody.textContent = await synthesize(prompt, results, apiKey, judgeId);
+          ultStatus.textContent = "Done";
+          ultStatus.className = "status ok";
+        } catch (e) {
+          ultBody.textContent = e.message;
+          ultStatus.textContent = "Error";
+          ultStatus.className = "status err";
+        }
+
+        sendBtn.disabled = false;
+      };
+
+      promptInput.addEventListener("input", function () {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 110) + "px";
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
-      const data = await res.json();
-      return data.choices?.[0]?.message?.content || "No synthesis returned.";
-    }
-
-    async function run() {
-      const prompt = promptInput.value.trim();
-      if (!prompt) return;
-
-      const apiKey = getVal(KEY_STORAGE).trim();
-      if (!apiKey) {
-        keyPanel.classList.add("open");
-        keyInput.focus();
-        return;
-      }
-
-      const active = MODELS.filter(m => m.on);
-      if (!active.length) return;
-
-      gridEl.innerHTML = "";
-      promptInput.value = "";
-      promptInput.style.height = "auto";
-      promptInput.blur();
-      sendBtn.disabled = true;
-
-      const ult = document.createElement("div");
-      ult.className = "card ultimate";
-      ult.innerHTML = `<div class="card-head"><span>✨ Ultimate Answer</span><span class="status run">Waiting...</span></div><div class="card-body">Collecting responses from selected models...</div>`;
-      gridEl.appendChild(ult);
-      const ultStatus = ult.querySelector(".status");
-      const ultBody = ult.querySelector(".card-body");
-
-      const results = await Promise.all(active.map(async (m) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `<div class="card-head"><span>${m.name}</span><span class="status run">Thinking...</span></div><div class="card-body">...</div>`;
-        gridEl.appendChild(card);
-        const st = card.querySelector(".status");
-        const bd = card.querySelector(".card-body");
-        const t0 = performance.now();
-        try {
-          const text = await askModel(m, prompt, apiKey);
-          st.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
-          st.className = "status ok";
-          bd.textContent = text;
-          return { name: m.name, ok: true, text };
-        } catch (e) {
-          st.textContent = "Error";
-          st.className = "status err";
-          bd.textContent = e.message;
-          return { name: m.name, ok: false, text: "" };
+      promptInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          window.__kumarRun();
         }
-      }));
+      });
 
-      ultStatus.textContent = "Synthesizing...";
-      try {
-        const judgeId = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
-        ultBody.textContent = await synthesize(prompt, results, apiKey, judgeId);
-        ultStatus.textContent = "Done";
-        ultStatus.className = "status ok";
-      } catch (e) {
-        ultBody.textContent = e.message;
-        ultStatus.textContent = "Error";
-        ultStatus.className = "status err";
-      }
-
-      sendBtn.disabled = false;
-    }
-
-    sendBtn.addEventListener("click", run);
-    syncKeyBtn();
-    renderChips();
+      syncKeyBtn();
+      renderChips();
+      setDiag("JS ready");
+    })();
   </script>
 </body>
 </html>
