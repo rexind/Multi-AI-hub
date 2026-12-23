@@ -71,7 +71,18 @@
       color: #fff;
     }
 
-    /* Mode Switcher Bar */
+    .btn-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-key.missing {
+      border-color: var(--gold);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
     .mode-bar {
       display: flex;
       padding: 8px 12px 0;
@@ -313,7 +324,7 @@
     <h1>All-AI Compare</h1>
     <div class="header-actions">
       <button class="btn" id="clearBtn">Clear</button>
-      <button class="btn" id="settingsBtn">Settings</button>
+      <button class="btn btn-key" id="settingsBtn">🔑 API Key & Settings</button>
     </div>
   </header>
 
@@ -328,8 +339,8 @@
 
   <main id="grid">
     <div class="empty-state">
-      Tap <strong>Settings</strong> to add your OpenRouter API key.<br/>
-      Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong> above, ask once, and get all AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> at the top.
+      Tap <strong>🔑 API Key &amp; Settings</strong> above to paste your OpenRouter key once.<br/>
+      Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong>, ask once, and get all 6 AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> pinned at the top.
     </div>
   </main>
 
@@ -340,15 +351,15 @@
 
   <div class="modal-backdrop" id="modal">
     <div class="modal">
-      <h2>Settings</h2>
-      <p>Your API key is saved only in this browser's localStorage and sent directly to OpenRouter.</p>
+      <h2>API Key &amp; Settings</h2>
+      <p>Your OpenRouter API key is saved privately in this browser's localStorage and sent directly to OpenRouter. Never put your real key inside your GitHub file.</p>
       <label for="apiKeyInput">OpenRouter API Key (sk-or-v1-...)</label>
       <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
 
       <label for="judgeSelect">Ultimate Synthesizer Model</label>
       <select id="judgeSelect">
         <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Best Synthesis)</option>
-        <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast & Cheap)</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast &amp; Cheap)</option>
         <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
         <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
       </select>
@@ -373,7 +384,7 @@
     const STORAGE_KEY = "all_ai_openrouter_key";
     const JUDGE_KEY = "all_ai_judge_model";
 
-    let currentMode = "movie"; // "movie" or "general"
+    let currentMode = "movie";
 
     const modelBar = document.getElementById("modelBar");
     const grid = document.getElementById("grid");
@@ -388,6 +399,17 @@
     const closeModalBtn = document.getElementById("closeModalBtn");
     const modeMovieBtn = document.getElementById("modeMovie");
     const modeGeneralBtn = document.getElementById("modeGeneral");
+
+    function updateKeyButtonState() {
+      const hasKey = Boolean((localStorage.getItem(STORAGE_KEY) || "").trim());
+      if (hasKey) {
+        settingsBtn.classList.remove("missing");
+        settingsBtn.textContent = "⚙️ Settings";
+      } else {
+        settingsBtn.classList.add("missing");
+        settingsBtn.textContent = "🔑 Add API Key";
+      }
+    }
 
     modeMovieBtn.onclick = () => {
       currentMode = "movie";
@@ -428,6 +450,7 @@
     saveKeyBtn.onclick = () => {
       localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
       localStorage.setItem(JUDGE_KEY, judgeSelect.value);
+      updateKeyButtonState();
       modal.classList.remove("open");
     };
 
@@ -547,7 +570,7 @@ ${combined}` }
       const prompt = promptInput.value.trim();
       if (!prompt) return;
 
-      const apiKey = localStorage.getItem(STORAGE_KEY);
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!apiKey) {
         openSettings();
         return;
@@ -562,7 +585,6 @@ ${combined}` }
       promptInput.style.height = "auto";
       sendBtn.disabled = true;
 
-      // 1. Create the pinned Ultimate card at the top
       const ultimateCard = document.createElement("div");
       ultimateCard.className = "card ultimate";
       ultimateCard.innerHTML = `
@@ -576,7 +598,6 @@ ${combined}` }
       const ultStatus = ultimateCard.querySelector(".status");
       const ultBody = ultimateCard.querySelector(".card-body");
 
-      // 2. Fire all selected individual AI cards in parallel
       const tasks = activeModels.map(model => {
         const card = document.createElement("div");
         card.className = "card";
@@ -595,13 +616,13 @@ ${combined}` }
 
       const settled = await Promise.all(tasks);
 
-      // 3. Analyze & synthesize into the Ultimate card
       ultStatus.textContent = "Analyzing all answers...";
       await generateUltimateAnswer(prompt, settled, apiKey, judgeModelId, ultStatus, ultBody);
 
       sendBtn.disabled = false;
     }
 
+    updateKeyButtonState();
     renderChips();
   </script>
 </body>
