@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kumar AI" />
@@ -28,25 +28,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       width: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      position: relative;
-      z-index: 1;
+      overflow-x: hidden;
     }
 
     .app {
-      height: 100dvh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       padding-top: var(--safe-top);
-      position: relative;
-      z-index: 2;
-      pointer-events: auto;
+      padding-bottom: calc(84px + var(--safe-bottom));
     }
 
     header {
@@ -56,10 +51,7 @@
       padding: 10px 14px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
       gap: 8px;
-      position: relative;
-      z-index: 10;
     }
 
     header h1 {
@@ -80,7 +72,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
@@ -104,9 +96,6 @@
       display: flex;
       padding: 8px 12px 0;
       background: var(--surface);
-      flex-shrink: 0;
-      position: relative;
-      z-index: 10;
     }
 
     .mode-switch {
@@ -144,9 +133,6 @@
       border-bottom: 1px solid var(--border);
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 10;
     }
 
     .model-bar::-webkit-scrollbar { display: none; }
@@ -179,18 +165,44 @@
       border-radius: 50%;
     }
 
+    /* Inline collapsible settings panel (zero modal/backdrop touch issues on iOS) */
+    .settings-panel {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--gold);
+      padding: 14px;
+    }
+
+    .settings-panel.open { display: block; }
+    .settings-panel h2 { font-size: 15px; margin-bottom: 6px; color: #fde68a; }
+    .settings-panel p { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .settings-panel label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+
+    .settings-panel input,
+    .settings-panel select {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .settings-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     main {
       flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
       padding: 12px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
       align-content: start;
-      position: relative;
-      z-index: 5;
     }
 
     .card {
@@ -227,12 +239,7 @@
       font-size: 14px;
     }
 
-    .status {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
+    .status { font-size: 11px; font-weight: 500; color: var(--muted); }
     .status.loading { color: var(--accent-hover); }
     .status.done { color: var(--success); }
     .status.error { color: var(--danger); }
@@ -247,21 +254,20 @@
       max-height: 360px;
     }
 
-    .card.ultimate .card-body {
-      max-height: none;
-      font-size: 14.5px;
-    }
+    .card.ultimate .card-body { max-height: none; font-size: 14.5px; }
 
     footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
       padding: 8px 12px calc(8px + var(--safe-bottom));
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
       align-items: flex-end;
-      flex-shrink: 0;
-      position: relative;
-      z-index: 20;
+      z-index: 50;
     }
 
     textarea {
@@ -290,53 +296,6 @@
       touch-action: manipulation;
     }
 
-    /* Native-feeling API Key & Settings drawer/panel (avoids iOS fixed modal touch bugs) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
-      pointer-events: auto;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 420px;
-      padding: 16px;
-      position: relative;
-      z-index: 10000;
-    }
-
-    .modal h2 { font-size: 16px; margin-bottom: 10px; }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
-    .modal label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
-
-    .modal input, .modal select {
-      width: 100%;
-      padding: 10px;
-      font-size: 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      margin-bottom: 14px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
@@ -344,6 +303,12 @@
       padding: 36px 16px;
       font-size: 14px;
       line-height: 1.55;
+    }
+
+    .debug-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -357,6 +322,26 @@
       </div>
     </header>
 
+    <section class="settings-panel" id="settingsPanel" aria-label="API Key and Settings">
+      <h2>API Key &amp; Settings</h2>
+      <p>Saved privately in this browser's storage (with fallback memory if storage is blocked). Never paste real keys into GitHub.</p>
+      <label for="apiKeyInput">OpenRouter API Key (sk-or-v1-...)</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
+
+      <label for="judgeSelect">Ultimate Synthesizer Model</label>
+      <select id="judgeSelect">
+        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Best Synthesis)</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast &amp; Cheap)</option>
+        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+      </select>
+
+      <div class="settings-actions">
+        <button type="button" class="btn" id="closePanelBtn">Close</button>
+        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save</button>
+      </div>
+    </section>
+
     <div class="mode-bar">
       <div class="mode-switch">
         <button type="button" class="mode-btn active" id="modeMovie">🎬 Movie Analysis</button>
@@ -369,8 +354,9 @@
     <main id="grid">
       <div class="empty-state">
         Welcome to <strong>Kumar AI Studio</strong>.<br/><br/>
-        Tap <strong>🔑 Add API Key</strong> above to paste your OpenRouter key once.<br/>
+        Tap <strong>🔑 Add API Key</strong> above to open the key panel inline.<br/>
         Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong>, ask once, and get all 6 AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> pinned at the top.
+        <div class="debug-note" id="tapStatus">Ready</div>
       </div>
     </main>
 
@@ -378,28 +364,6 @@
       <textarea id="promptInput" rows="1" enterkeyhint="send" placeholder="Ask about a movie failure (e.g. The Flash 2023)..."></textarea>
       <button type="button" class="btn btn-primary send-btn" id="sendBtn">Send</button>
     </footer>
-  </div>
-
-  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal" id="modalCard">
-      <h2 id="modalTitle">API Key &amp; Settings</h2>
-      <p>Your OpenRouter API key is saved privately in this browser's localStorage and sent directly to OpenRouter. Never put your real key inside your GitHub file.</p>
-      <label for="apiKeyInput">OpenRouter API Key (sk-or-v1-...)</label>
-      <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
-
-      <label for="judgeSelect">Ultimate Synthesizer Model</label>
-      <select id="judgeSelect">
-        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Best Synthesis)</option>
-        <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast &amp; Cheap)</option>
-        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
-      </select>
-
-      <div class="modal-actions">
-        <button type="button" class="btn" id="closeModalBtn">Cancel</button>
-        <button type="button" class="btn btn-primary" id="saveKeyBtn">Save</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -414,42 +378,40 @@
 
     const STORAGE_KEY = "all_ai_openrouter_key";
     const JUDGE_KEY = "all_ai_judge_model";
+    const memoryStore = {};
 
     let currentMode = "movie";
 
-    const appEl = document.getElementById("app");
     const modelBar = document.getElementById("modelBar");
     const grid = document.getElementById("grid");
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
     const settingsBtn = document.getElementById("settingsBtn");
-    const modal = document.getElementById("modal");
-    const modalCard = document.getElementById("modalCard");
+    const settingsPanel = document.getElementById("settingsPanel");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const judgeSelect = document.getElementById("judgeSelect");
     const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
+    const closePanelBtn = document.getElementById("closePanelBtn");
     const modeMovieBtn = document.getElementById("modeMovie");
     const modeGeneralBtn = document.getElementById("modeGeneral");
 
-    function syncViewportHeight() {
-      if (window.visualViewport) {
-        appEl.style.height = window.visualViewport.height + "px";
-      }
-    }
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", syncViewportHeight);
-      window.visualViewport.addEventListener("scroll", syncViewportHeight);
-    }
-    syncViewportHeight();
-
     function safeStorageGet(key) {
-      try { return localStorage.getItem(key) || ""; } catch (_) { return ""; }
+      try {
+        const v = localStorage.getItem(key);
+        if (v !== null) return v;
+      } catch (_) {}
+      return memoryStore[key] || "";
     }
 
     function safeStorageSet(key, val) {
+      memoryStore[key] = val;
       try { localStorage.setItem(key, val); } catch (_) {}
+    }
+
+    function setTapStatus(msg) {
+      const el = document.getElementById("tapStatus");
+      if (el) el.textContent = msg;
     }
 
     function updateKeyButtonState() {
@@ -460,6 +422,19 @@
       } else {
         settingsBtn.classList.add("missing");
         settingsBtn.textContent = "🔑 Add API Key";
+      }
+    }
+
+    function toggleSettings(forceOpen) {
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !settingsPanel.classList.contains("open");
+      if (shouldOpen) {
+        apiKeyInput.value = safeStorageGet(STORAGE_KEY);
+        judgeSelect.value = safeStorageGet(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
+        settingsPanel.classList.add("open");
+        setTapStatus("Settings panel opened");
+      } else {
+        settingsPanel.classList.remove("open");
+        setTapStatus("Settings panel closed");
       }
     }
 
@@ -474,10 +449,8 @@
         modeMovieBtn.classList.remove("active");
         promptInput.placeholder = "Ask any general question...";
       }
+      setTapStatus("Mode: " + mode);
     }
-
-    modeMovieBtn.addEventListener("click", () => setMode("movie"));
-    modeGeneralBtn.addEventListener("click", () => setMode("general"));
 
     function renderChips() {
       modelBar.innerHTML = "";
@@ -489,43 +462,32 @@
         chip.addEventListener("click", () => {
           MODELS[idx].enabled = !MODELS[idx].enabled;
           renderChips();
+          setTapStatus(m.name + (MODELS[idx].enabled ? " enabled" : " disabled"));
         });
         modelBar.appendChild(chip);
       });
     }
 
-    function openSettings() {
-      apiKeyInput.value = safeStorageGet(STORAGE_KEY);
-      judgeSelect.value = safeStorageGet(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
-      modal.classList.add("open");
-    }
-
-    function closeSettings() {
-      modal.classList.remove("open");
-    }
-
-    settingsBtn.addEventListener("click", openSettings);
-    closeModalBtn.addEventListener("click", closeSettings);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeSettings();
-    });
-    modalCard.addEventListener("click", (e) => e.stopPropagation());
-
+    settingsBtn.addEventListener("click", () => toggleSettings());
+    closePanelBtn.addEventListener("click", () => toggleSettings(false));
     saveKeyBtn.addEventListener("click", () => {
       safeStorageSet(STORAGE_KEY, apiKeyInput.value.trim());
       safeStorageSet(JUDGE_KEY, judgeSelect.value);
       updateKeyButtonState();
-      closeSettings();
+      toggleSettings(false);
+      setTapStatus("API key saved");
     });
 
+    modeMovieBtn.addEventListener("click", () => setMode("movie"));
+    modeGeneralBtn.addEventListener("click", () => setMode("general"));
+
     clearBtn.addEventListener("click", () => {
-      grid.innerHTML = `<div class="empty-state">Cleared. Switch mode or enter a new prompt below.</div>`;
+      grid.innerHTML = `<div class="empty-state">Cleared. Switch mode or enter a new prompt below.<div class="debug-note" id="tapStatus">Cleared</div></div>`;
     });
 
     promptInput.addEventListener("input", () => {
       promptInput.style.height = "auto";
       promptInput.style.height = Math.min(promptInput.scrollHeight, 110) + "px";
-      syncViewportHeight();
     });
 
     promptInput.addEventListener("keydown", (e) => {
@@ -637,7 +599,7 @@ ${combined}` }
 
       const apiKey = safeStorageGet(STORAGE_KEY).trim();
       if (!apiKey) {
-        openSettings();
+        toggleSettings(true);
         return;
       }
 
@@ -649,7 +611,6 @@ ${combined}` }
       promptInput.value = "";
       promptInput.style.height = "auto";
       promptInput.blur();
-      syncViewportHeight();
       sendBtn.disabled = true;
 
       const ultimateCard = document.createElement("div");
