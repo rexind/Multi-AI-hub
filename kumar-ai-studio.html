@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kumar AI Studio</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b25;
+      --surface-2: #222634;
+      --border: #2c3144;
+      --text: #e8ecf4;
+      --muted: #98a2b3;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --gold: #f59e0b;
+      --gold-bg: rgba(245, 158, 11, 0.12);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-key.missing {
+      border-color: var(--gold);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .mode-bar {
+      display: flex;
+      padding: 8px 12px 0;
+      background: var(--surface);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: flex;
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .model-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
+    }
+
+    .model-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 160px;
+    }
+
+    .card.ultimate {
+      grid-column: 1 / -1;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(180deg, var(--gold-bg) 0%, var(--surface) 70px);
+      min-height: 180px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card.ultimate .card-header {
+      background: rgba(245, 158, 11, 0.16);
+      border-bottom-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 14px;
+    }
+
+    .status {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .status.loading { color: var(--accent-hover); }
+    .status.done { color: var(--success); }
+    .status.error { color: var(--danger); }
+    .card.ultimate .status.loading { color: #fcd34d; }
+
+    .card-body {
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-y: auto;
+      max-height: 360px;
+    }
+
+    .card.ultimate .card-body {
+      max-height: none;
+      font-size: 14.5px;
+    }
+
+    footer {
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      line-height: 1.4;
+      resize: none;
+      max-height: 120px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .send-btn {
+      padding: 10px 16px;
+      font-size: 15px;
+      border-radius: 10px;
+      height: 44px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+    }
+
+    .modal h2 { font-size: 16px; margin-bottom: 10px; }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .modal label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+
+    .modal input, .modal select {
+      width: 100%;
+      padding: 10px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Kumar AI Studio</h1>
+    <div class="header-actions">
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn btn-key" id="settingsBtn">🔑 Add API Key</button>
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeMovie">🎬 Movie Analysis</button>
+      <button class="mode-btn" id="modeGeneral">💬 General Topic</button>
+    </div>
+  </div>
+
+  <div class="model-bar" id="modelBar"></div>
+
+  <main id="grid">
+    <div class="empty-state">
+      Welcome to <strong>Kumar AI Studio</strong>.<br/><br/>
+      Tap <strong>🔑 Add API Key</strong> above to paste your OpenRouter key once.<br/>
+      Pick <strong>Movie Analysis</strong> or <strong>General Topic</strong>, ask once, and get all 6 AIs plus a single synthesized <strong>✨ Ultimate Answer</strong> pinned at the top.
+    </div>
+  </main>
+
+  <footer>
+    <textarea id="promptInput" rows="1" placeholder="Ask about a movie failure (e.g. The Flash 2023)..."></textarea>
+    <button class="btn btn-primary send-btn" id="sendBtn">Send</button>
+  </footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>API Key &amp; Settings</h2>
+      <p>Your OpenRouter API key is saved privately in this browser's localStorage and sent directly to OpenRouter. Never put your real key inside your GitHub file.</p>
+      <label for="apiKeyInput">OpenRouter API Key (sk-or-v1-...)</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
+
+      <label for="judgeSelect">Ultimate Synthesizer Model</label>
+      <select id="judgeSelect">
+        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Best Synthesis)</option>
+        <option value="openai/gpt-4o-mini">GPT-4o Mini (Fast &amp; Cheap)</option>
+        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
+        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn" id="closeModalBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveKeyBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODELS = [
+      { id: "openai/gpt-4o-mini", name: "ChatGPT", color: "#10a37f", enabled: true },
+      { id: "google/gemini-2.0-flash-001", name: "Gemini", color: "#4285f4", enabled: true },
+      { id: "anthropic/claude-3.5-sonnet", name: "Claude", color: "#d97757", enabled: true },
+      { id: "x-ai/grok-2-1212", name: "Grok", color: "#e5e7eb", enabled: true },
+      { id: "deepseek/deepseek-chat", name: "DeepSeek", color: "#3b82f6", enabled: true },
+      { id: "perplexity/sonar", name: "Perplexity", color: "#20b2aa", enabled: true }
+    ];
+
+    const STORAGE_KEY = "all_ai_openrouter_key";
+    const JUDGE_KEY = "all_ai_judge_model";
+
+    let currentMode = "movie";
+
+    const modelBar = document.getElementById("modelBar");
+    const grid = document.getElementById("grid");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const modal = document.getElementById("modal");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const judgeSelect = document.getElementById("judgeSelect");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modeMovieBtn = document.getElementById("modeMovie");
+    const modeGeneralBtn = document.getElementById("modeGeneral");
+
+    function updateKeyButtonState() {
+      const hasKey = Boolean((localStorage.getItem(STORAGE_KEY) || "").trim());
+      if (hasKey) {
+        settingsBtn.classList.remove("missing");
+        settingsBtn.textContent = "⚙️ Settings";
+      } else {
+        settingsBtn.classList.add("missing");
+        settingsBtn.textContent = "🔑 Add API Key";
+      }
+    }
+
+    modeMovieBtn.onclick = () => {
+      currentMode = "movie";
+      modeMovieBtn.classList.add("active");
+      modeGeneralBtn.classList.remove("active");
+      promptInput.placeholder = "Ask about a movie failure (e.g. The Flash 2023)...";
+    };
+
+    modeGeneralBtn.onclick = () => {
+      currentMode = "general";
+      modeGeneralBtn.classList.add("active");
+      modeMovieBtn.classList.remove("active");
+      promptInput.placeholder = "Ask any general question...";
+    };
+
+    function renderChips() {
+      modelBar.innerHTML = "";
+      MODELS.forEach((m, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "chip" + (m.enabled ? " active" : "");
+        chip.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
+        chip.onclick = () => {
+          MODELS[idx].enabled = !MODELS[idx].enabled;
+          renderChips();
+        };
+        modelBar.appendChild(chip);
+      });
+    }
+
+    function openSettings() {
+      apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || "";
+      judgeSelect.value = localStorage.getItem(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
+      modal.classList.add("open");
+    }
+
+    settingsBtn.onclick = openSettings;
+    closeModalBtn.onclick = () => modal.classList.remove("open");
+    saveKeyBtn.onclick = () => {
+      localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
+      localStorage.setItem(JUDGE_KEY, judgeSelect.value);
+      updateKeyButtonState();
+      modal.classList.remove("open");
+    };
+
+    clearBtn.onclick = () => {
+      grid.innerHTML = `<div class="empty-state">Cleared. Switch mode or enter a new prompt below.</div>`;
+    };
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + "px";
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    });
+
+    sendBtn.onclick = sendPrompt;
+
+    async function callOpenRouter(modelId, messages, apiKey) {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": window.location.href,
+          "X-Title": "Kumar AI Studio"
+        },
+        body: JSON.stringify({ model: modelId, messages })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
+      }
+
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content || "No response returned.";
+    }
+
+    async function queryModel(model, prompt, apiKey, statusEl, bodyEl) {
+      const start = performance.now();
+      const systemPrompt = currentMode === "movie"
+        ? "You are a sharp film analyst and YouTube storytelling strategist. Break down the movie's plot flaws, creative decisions, box-office reception, and propose better alternative directions clearly and concisely."
+        : "You are a helpful, accurate, and concise assistant. Give a direct, well-structured answer.";
+
+      try {
+        const text = await callOpenRouter(
+          model.id,
+          [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: prompt }
+          ],
+          apiKey
+        );
+        const secs = ((performance.now() - start) / 1000).toFixed(1);
+        statusEl.textContent = `${secs}s`;
+        statusEl.className = "status done";
+        bodyEl.textContent = text;
+        return { name: model.name, ok: true, text };
+      } catch (err) {
+        statusEl.textContent = "Error";
+        statusEl.className = "status error";
+        bodyEl.textContent = err.message;
+        return { name: model.name, ok: false, text: "" };
+      }
+    }
+
+    async function generateUltimateAnswer(prompt, results, apiKey, judgeModelId, statusEl, bodyEl) {
+      const valid = results.filter(r => r.ok && r.text.trim().length > 0);
+      if (valid.length === 0) {
+        statusEl.textContent = "Skipped";
+        statusEl.className = "status error";
+        bodyEl.textContent = "No AI responses succeeded, so an Ultimate synthesis could not be created.";
+        return;
+      }
+
+      const start = performance.now();
+      const combined = valid.map(r => `### ${r.name}
+${r.text}`).join("
+
+---
+
+");
+
+      const synthInstruction = currentMode === "movie"
+        ? "You are an expert editor creating the single ULTIMATE answer on a film analysis / storytelling topic. Below is the user's question and responses from multiple AI models. Analyze every response, keep the sharpest insights, remove repetition and fluff, resolve any contradictions using the strongest reasoning, and produce ONE polished, cohesive, YouTube-ready answer with clear structure (Summary, Key Failure Points, and Best Alternative Creative Direction). Do not mention 'Model A' or list what each AI said—just deliver the single best perfected answer."
+        : "You are an expert editor creating the single ULTIMATE answer. Below is the user's question and responses from multiple AI models. Analyze every response, cross-check points, eliminate fluff or errors, and combine the best insights into ONE clean, accurate, well-structured, perfected answer. Do not mention individual AI names or say 'according to the models'—just deliver the single best perfected answer.";
+
+      try {
+        const text = await callOpenRouter(
+          judgeModelId,
+          [
+            { role: "system", content: synthInstruction },
+            { role: "user", content: `USER QUESTION:
+${prompt}
+
+INDIVIDUAL AI RESPONSES:
+${combined}` }
+          ],
+          apiKey
+        );
+        const secs = ((performance.now() - start) / 1000).toFixed(1);
+        statusEl.textContent = `Synthesized (${secs}s)`;
+        statusEl.className = "status done";
+        bodyEl.textContent = text;
+      } catch (err) {
+        statusEl.textContent = "Error";
+        statusEl.className = "status error";
+        bodyEl.textContent = `Could not generate Ultimate answer: ${err.message}`;
+      }
+    }
+
+    async function sendPrompt() {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
+
+      const apiKey = (localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (!apiKey) {
+        openSettings();
+        return;
+      }
+
+      const judgeModelId = localStorage.getItem(JUDGE_KEY) || "anthropic/claude-3.5-sonnet";
+      const activeModels = MODELS.filter(m => m.enabled);
+      if (activeModels.length === 0) return;
+
+      grid.innerHTML = "";
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      sendBtn.disabled = true;
+
+      const ultimateCard = document.createElement("div");
+      ultimateCard.className = "card ultimate";
+      ultimateCard.innerHTML = `
+        <div class="card-header">
+          <span>✨ Ultimate Answer (Synthesized from all AIs)</span>
+          <span class="status loading">Waiting for AIs...</span>
+        </div>
+        <div class="card-body">Collecting responses from your selected models first, then analyzing and combining them into one perfected answer...</div>
+      `;
+      grid.appendChild(ultimateCard);
+      const ultStatus = ultimateCard.querySelector(".status");
+      const ultBody = ultimateCard.querySelector(".card-body");
+
+      const tasks = activeModels.map(model => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <span><span class="dot" style="background:${model.color};display:inline-block;margin-right:6px;"></span>${model.name}</span>
+            <span class="status loading">Thinking...</span>
+          </div>
+          <div class="card-body">Waiting for response...</div>
+        `;
+        grid.appendChild(card);
+        const statusEl = card.querySelector(".status");
+        const bodyEl = card.querySelector(".card-body");
+        return queryModel(model, prompt, apiKey, statusEl, bodyEl);
+      });
+
+      const settled = await Promise.all(tasks);
+
+      ultStatus.textContent = "Analyzing all answers...";
+      await generateUltimateAnswer(prompt, settled, apiKey, judgeModelId, ultStatus, ultBody);
+
+      sendBtn.disabled = false;
+    }
+
+    updateKeyButtonState();
+    renderChips();
+  </script>
+</body>
+</html>
