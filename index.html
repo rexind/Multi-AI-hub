@@ -5,598 +5,199 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Kumar AI" />
-  <title>Kumar AI Studio</title>
+  <title>Tapu AI Hub</title>
   <style>
-    :root {
-      --bg: #0e1017;
-      --surface: #171a24;
-      --surface-2: #202534;
-      --border: #2c3347;
-      --text: #eef2fa;
-      --muted: #9aa6bd;
-      --accent: #6366f1;
-      --gold: #f59e0b;
-      --gold-bg: rgba(245, 158, 11, 0.12);
-      --ok: #22c55e;
-      --err: #ef4444;
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    .app {
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding-top: var(--safe-top);
-      padding-bottom: calc(96px + var(--safe-bottom));
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 12px 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title { font-size: 16px; font-weight: 700; }
-    .actions { display: flex; gap: 6px; }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-key.missing {
-      border-color: var(--gold);
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.14);
-    }
-
-    .panel {
-      display: none;
-      padding: 14px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--gold);
-    }
-
-    .panel.open { display: block; }
-    .panel h2 { font-size: 14.5px; color: #fde68a; margin-bottom: 6px; }
-    .panel p { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
-    .panel label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
-
-    .panel input,
-    .panel select {
-      width: 100%;
-      padding: 10px 12px;
-      font-size: 16px;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
-
-    .panel-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .bar {
-      display: flex;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .bar::-webkit-scrollbar { display: none; }
-
-    .seg {
-      display: flex;
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .seg button {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 10px;
-      border-radius: 7px;
-    }
-
-    .seg button.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .chip.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.2);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-
-    main {
-      padding: 12px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
-      align-content: start;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      min-height: 140px;
-    }
-
-    .card.ultimate {
-      grid-column: 1 / -1;
-      border-color: var(--gold);
-      background: linear-gradient(180deg, var(--gold-bg) 0%, var(--surface) 64px);
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .card.ultimate .card-head {
-      background: rgba(245, 158, 11, 0.16);
-      border-bottom-color: rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-    }
-
-    .status { font-size: 11px; color: var(--muted); }
-    .status.run { color: #93c5fd; }
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--err); }
-
-    .card-body {
-      padding: 12px;
-      font-size: 14px;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-y: auto;
-      max-height: 340px;
-    }
-
-    .card.ultimate .card-body { max-height: none; }
-
-    .empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 16px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    .diag {
-      margin-top: 10px;
-      font-size: 11.5px;
-      color: #cbd5e1;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    footer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-      padding: 8px 12px calc(8px + var(--safe-bottom));
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      z-index: 40;
-    }
-
-    textarea {
-      flex: 1;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 16px;
-      line-height: 1.35;
-      resize: none;
-      max-height: 110px;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .send {
-      height: 44px;
-      padding: 0 16px;
-      border-radius: 10px;
-      font-size: 15px;
-    }
+    :root { --bg:#0b0f17; --card:#131a26; --text:#e6edf7; --muted:#8fa0b8; --accent:#4f8cff; --border:#243044; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:16px 14px 48px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    h1 { font-size:18px; margin:0; }
+    button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:10px 14px; font-weight:600; cursor:pointer; }
+    button.secondary { background:#1e293b; color:var(--text); border:1px solid var(--border); padding:7px 10px; font-size:12px; }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px; }
+    input, select, textarea { width:100%; background:#0c111a; color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:14px; }
+    textarea { min-height:96px; resize:vertical; margin-bottom:10px; }
+    .row { margin-bottom:8px; }
+    .models { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .chip { font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--border); background:#0c111a; color:var(--muted); }
+    .chip.active { background:#1b315c; color:#fff; border-color:var(--accent); }
+    .grid { display:grid; gap:10px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; }
+    .meta { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .content { white-space:pre-wrap; font-size:14px; line-height:1.45; }
+    .err { color:#ff7b7b; }
+    .hint { font-size:12px; color:var(--muted); margin:0 0 8px; }
   </style>
 </head>
 <body>
-  <div class="app" id="app">
-    <header>
-      <div class="title">Kumar AI Studio</div>
-      <div class="actions">
-        <button type="button" class="btn" id="clearBtn" onclick="window.__kumarClear()">Clear</button>
-        <button type="button" class="btn btn-key missing" id="keyBtn" onclick="window.__kumarToggleKey()">🔑 API Key</button>
-      </div>
-    </header>
-
-    <section class="panel" id="keyPanel">
-      <h2>OpenRouter Key &amp; Synthesizer</h2>
-      <p>Paste your OpenRouter key (<code>sk-or-v1-...</code>). Stored locally in this browser only.</p>
-      <label for="keyInput">OpenRouter API Key</label>
-      <input type="password" id="keyInput" placeholder="sk-or-v1-..." autocomplete="off" />
-
-      <label for="judgeSelect">Ultimate Answer Model</label>
-      <select id="judgeSelect">
-        <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
-        <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
-        <option value="google/gemini-2.0-flash-001">Gemini 2.0 Flash</option>
-        <option value="deepseek/deepseek-chat">DeepSeek Chat</option>
-      </select>
-
-      <div class="panel-row">
-        <button type="button" class="btn" id="closePanelBtn" onclick="window.__kumarToggleKey(false)">Close</button>
-        <button type="button" class="btn btn-primary" id="saveKeyBtn" onclick="window.__kumarSaveKey()">Save</button>
-      </div>
-    </section>
-
-    <div class="bar" style="padding-bottom:0;border-bottom:none;">
-      <div class="seg">
-        <button type="button" class="active" id="modeMovie" onclick="window.__kumarSetMode('movie')">🎬 Movie Analysis</button>
-        <button type="button" id="modeGeneral" onclick="window.__kumarSetMode('general')">💬 General Topic</button>
-      </div>
+  <header>
+    <h1>AI Hub</h1>
+    <div style="display:flex;gap:6px;">
+      <button class="secondary" onclick="toggleSettings()">Settings</button>
+      <button class="secondary" onclick="lockApp()">Lock</button>
     </div>
+  </header>
 
-    <div class="bar" id="chips"></div>
-
-    <main id="grid">
-      <div class="empty">
-        Fresh build ready.<br/>
-        Tap <strong>🔑 API Key</strong>, paste your <code>sk-or-v1-...</code> OpenRouter key, and send a prompt.
-        <div class="diag" id="diagLine">JS booting...</div>
-      </div>
-    </main>
-
-    <footer>
-      <textarea id="promptInput" rows="1" enterkeyhint="send" placeholder="Ask about a movie (e.g. The Flash 2023)..."></textarea>
-      <button type="button" class="btn btn-primary send" id="sendBtn" onclick="window.__kumarRun()">Send</button>
-    </footer>
+  <div id="settingsPanel" class="panel" style="display:none;">
+    <p class="hint">Choose <strong>Worker Proxy</strong> (hides real key) or <strong>Direct OpenRouter</strong> (no backend needed; key stays in this Safari only).</p>
+    <div class="row">
+      <select id="mode" onchange="syncModeFields()">
+        <option value="worker">Worker Proxy (URL + Hub Passkey)</option>
+        <option value="direct">Direct OpenRouter (Client API Key)</option>
+      </select>
+    </div>
+    <div id="workerFields">
+      <div class="row"><input id="workerUrl" placeholder="https://your-worker.workers.dev" /></div>
+      <div class="row"><input id="hubKey" type="password" placeholder="Hub Passkey" /></div>
+    </div>
+    <div id="directFields" style="display:none;">
+      <div class="row"><input id="directKey" type="password" placeholder="sk-or-v1-... (OpenRouter key)" /></div>
+    </div>
+    <button onclick="saveSettings()">Save to This Safari</button>
   </div>
 
+  <div class="panel">
+    <div class="models" id="chips"></div>
+    <textarea id="prompt" placeholder="Ask all selected models at once..."></textarea>
+    <button id="sendBtn" style="width:100%;" onclick="runAll()">Send to Selected AIs</button>
+  </div>
+
+  <div id="results" class="grid"></div>
+
   <script>
-    window.addEventListener("error", function (ev) {
-      const d = document.getElementById("diagLine");
-      if (d) d.textContent = "JS Error: " + (ev.message || "unknown");
+    const MODELS = [
+      "openai/gpt-4o-mini",
+      "google/gemini-2.5-flash",
+      "anthropic/claude-sonnet-4.6",
+      "deepseek/deepseek-chat",
+      "x-ai/grok-3-mini",
+      "perplexity/sonar"
+    ];
+    let selected = new Set(MODELS.slice(0, 4));
+
+    const chips = document.getElementById("chips");
+    MODELS.forEach(m => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (selected.has(m) ? " active" : "");
+      b.textContent = m.split("/")[0];
+      b.title = m;
+      b.onclick = () => {
+        selected.has(m) ? selected.delete(m) : selected.add(m);
+        b.classList.toggle("active");
+      };
+      chips.appendChild(b);
     });
 
-    (function () {
-      const MODELS = [
-        { id: "openai/gpt-4o-mini", name: "ChatGPT", color: "#10a37f", on: true },
-        { id: "google/gemini-2.0-flash-001", name: "Gemini", color: "#4285f4", on: true },
-        { id: "anthropic/claude-3.5-sonnet", name: "Claude", color: "#d97757", on: true },
-        { id: "x-ai/grok-2-1212", name: "Grok", color: "#e5e7eb", on: true },
-        { id: "deepseek/deepseek-chat", name: "DeepSeek", color: "#3b82f6", on: true },
-        { id: "perplexity/sonar", name: "Perplexity", color: "#20b2aa", on: true }
-      ];
+    function syncModeFields() {
+      const mode = document.getElementById("mode").value;
+      document.getElementById("workerFields").style.display = mode === "worker" ? "block" : "none";
+      document.getElementById("directFields").style.display = mode === "direct" ? "block" : "none";
+    }
 
-      const KEY_STORAGE = "kumar_ai_openrouter_key";
-      const JUDGE_STORAGE = "kumar_ai_judge_model";
-      const mem = {};
-      let mode = "movie";
-
-      const keyBtn = document.getElementById("keyBtn");
-      const keyPanel = document.getElementById("keyPanel");
-      const keyInput = document.getElementById("keyInput");
-      const judgeSelect = document.getElementById("judgeSelect");
-      const modeMovie = document.getElementById("modeMovie");
-      const modeGeneral = document.getElementById("modeGeneral");
-      const chipsEl = document.getElementById("chips");
-      const gridEl = document.getElementById("grid");
-      const promptInput = document.getElementById("promptInput");
-      const sendBtn = document.getElementById("sendBtn");
-
-      function setDiag(msg) {
-        const d = document.getElementById("diagLine");
-        if (d) d.textContent = msg;
+    function toggleSettings() {
+      const p = document.getElementById("settingsPanel");
+      const open = p.style.display === "none";
+      p.style.display = open ? "block" : "none";
+      if (open) {
+        document.getElementById("mode").value = localStorage.getItem("hub_mode") || "worker";
+        document.getElementById("workerUrl").value = localStorage.getItem("hub_url") || "";
+        document.getElementById("hubKey").value = localStorage.getItem("hub_key") || "";
+        document.getElementById("directKey").value = localStorage.getItem("hub_or_key") || "";
+        syncModeFields();
       }
+    }
 
-      function getVal(k) {
-        try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (_) {}
-        return mem[k] || "";
-      }
+    function saveSettings() {
+      const mode = document.getElementById("mode").value;
+      localStorage.setItem("hub_mode", mode);
+      localStorage.setItem("hub_url", document.getElementById("workerUrl").value.trim().replace(/\/+$/, ""));
+      localStorage.setItem("hub_key", document.getElementById("hubKey").value.trim());
+      localStorage.setItem("hub_or_key", document.getElementById("directKey").value.trim());
+      document.getElementById("settingsPanel").style.display = "none";
+    }
 
-      function setVal(k, v) {
-        mem[k] = v;
-        try { localStorage.setItem(k, v); } catch (_) {}
-      }
+    function lockApp() {
+      localStorage.removeItem("hub_key");
+      localStorage.removeItem("hub_or_key");
+      alert("Credentials cleared from this Safari.");
+    }
 
-      function syncKeyBtn() {
-        const ok = Boolean(getVal(KEY_STORAGE).trim());
-        keyBtn.classList.toggle("missing", !ok);
-        keyBtn.textContent = ok ? "⚙️ API Key" : "🔑 API Key";
-      }
-
-      function renderChips() {
-        chipsEl.innerHTML = "";
-        MODELS.forEach((m, i) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "chip" + (m.on ? " active" : "");
-          b.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
-          b.onclick = function () {
-            MODELS[i].on = !MODELS[i].on;
-            renderChips();
-            setDiag("Toggled " + m.name);
-          };
-          chipsEl.appendChild(b);
-        });
-      }
-
-      window.__kumarToggleKey = function (forceOpen) {
-        const open = typeof forceOpen === "boolean" ? forceOpen : !keyPanel.classList.contains("open");
-        if (open) {
-          keyInput.value = getVal(KEY_STORAGE);
-          judgeSelect.value = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
-          keyPanel.classList.add("open");
-          setDiag("API Key panel opened");
-        } else {
-          keyPanel.classList.remove("open");
-          setDiag("API Key panel closed");
-        }
-      };
-
-      window.__kumarSaveKey = function () {
-        setVal(KEY_STORAGE, (keyInput.value || "").trim());
-        setVal(JUDGE_STORAGE, judgeSelect.value);
-        syncKeyBtn();
-        keyPanel.classList.remove("open");
-        setDiag("API Key saved");
-      };
-
-      window.__kumarSetMode = function (nextMode) {
-        mode = nextMode;
-        if (mode === "movie") {
-          modeMovie.classList.add("active");
-          modeGeneral.classList.remove("active");
-          promptInput.placeholder = "Ask about a movie (e.g. The Flash 2023)...";
-        } else {
-          modeGeneral.classList.add("active");
-          modeMovie.classList.remove("active");
-          promptInput.placeholder = "Ask any general question...";
-        }
-        setDiag("Mode: " + mode);
-      };
-
-      window.__kumarClear = function () {
-        gridEl.innerHTML = `<div class="empty">Cleared. Enter a new prompt below.<div class="diag" id="diagLine">Cleared</div></div>`;
-      };
-
-      async function askModel(model, prompt, apiKey) {
-        const sys = mode === "movie"
-          ? "Sharp film analyst and YouTube storytelling strategist. Break down plot flaws, creative decisions, box-office reception, and better alternative directions concisely."
-          : "Helpful, accurate, concise assistant. Give a direct, well-structured answer.";
-
+    async function callDirect(model, prompt, apiKey) {
+      const t0 = Date.now();
+      try {
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${apiKey}`,
             "Content-Type": "application/json",
-            "HTTP-Referer": location.href,
-            "X-Title": "Kumar AI Studio"
+            "HTTP-Referer": location.origin,
+            "X-OpenRouter-Title": "Personal AI Hub"
           },
-          body: JSON.stringify({
-            model: model.id,
-            messages: [
-              { role: "system", content: sys },
-              { role: "user", content: prompt }
-            ]
-          })
+          body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] })
         });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
         const data = await res.json();
-        return data.choices?.[0]?.message?.content || "No response.";
+        if (!res.ok) return { model, ok: false, latencyMs: Date.now() - t0, error: data?.error?.message || `HTTP ${res.status}` };
+        return { model, ok: true, latencyMs: Date.now() - t0, text: data?.choices?.[0]?.message?.content || "" };
+      } catch (e) {
+        return { model, ok: false, latencyMs: Date.now() - t0, error: e.message || "Network error" };
       }
+    }
 
-      async function synthesize(prompt, items, apiKey, judgeId) {
-        const good = items.filter(x => x.ok && x.text.trim());
-        if (!good.length) return "No model responses succeeded.";
+    async function runAll() {
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) return;
+      const models = Array.from(selected);
+      if (!models.length) return alert("Select at least one model.");
 
-        const sys = mode === "movie"
-          ? "Create ONE perfected film analysis synthesis (Summary, Key Flaws, Best Alternative Direction) from the model answers without mentioning model names."
-          : "Create ONE perfected, accurate, well-structured answer from the model answers without mentioning model names.";
+      const mode = localStorage.getItem("hub_mode") || "worker";
+      const resultsEl = document.getElementById("results");
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      btn.textContent = "Querying...";
+      resultsEl.innerHTML = `<div class="card"><div class="content">Waiting on ${models.length} models...</div></div>`;
 
-        const payload = good.map(x => `### ${x.name}
-${x.text}`).join("
+      try {
+        let results;
+        if (mode === "direct") {
+          const apiKey = localStorage.getItem("hub_or_key");
+          if (!apiKey) { toggleSettings(); throw new Error("Add your OpenRouter API key in Settings."); }
+          results = await Promise.all(models.map(m => callDirect(m, prompt, apiKey)));
+        } else {
+          const url = localStorage.getItem("hub_url");
+          const key = localStorage.getItem("hub_key");
+          if (!url || !key) { toggleSettings(); throw new Error("Add Worker URL and Hub Passkey in Settings."); }
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Hub-Key": key },
+            body: JSON.stringify({ prompt, models })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          results = data.results || [];
+        }
 
----
-
-");
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "HTTP-Referer": location.href,
-            "X-Title": "Kumar AI Studio"
-          },
-          body: JSON.stringify({
-            model: judgeId,
-            messages: [
-              { role: "system", content: sys },
-              { role: "user", content: `Question:
-${prompt}
-
-Answers:
-${payload}` }
-            ]
-          })
-        });
-
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 140)}`);
-        const data = await res.json();
-        return data.choices?.[0]?.message?.content || "No synthesis returned.";
+        resultsEl.innerHTML = results.map(r => `
+          <div class="card">
+            <div class="meta"><strong>${esc(r.model)}</strong><span>${r.latencyMs ?? ""} ms</span></div>
+            <div class="content ${r.ok ? "" : "err"}">${esc(r.ok ? r.text : r.error)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        resultsEl.innerHTML = `<div class="card"><div class="content err">${esc(e.message)}</div></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to Selected AIs";
       }
+    }
 
-      window.__kumarRun = async function () {
-        const prompt = (promptInput.value || "").trim();
-        if (!prompt) {
-          setDiag("Type a prompt first");
-          return;
-        }
+    function esc(s = "") {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
 
-        const apiKey = getVal(KEY_STORAGE).trim();
-        if (!apiKey) {
-          window.__kumarToggleKey(true);
-          setDiag("Add your OpenRouter key first");
-          return;
-        }
-
-        const active = MODELS.filter(m => m.on);
-        if (!active.length) return;
-
-        gridEl.innerHTML = "";
-        promptInput.value = "";
-        promptInput.style.height = "auto";
-        promptInput.blur();
-        sendBtn.disabled = true;
-
-        const ult = document.createElement("div");
-        ult.className = "card ultimate";
-        ult.innerHTML = `<div class="card-head"><span>✨ Ultimate Answer</span><span class="status run">Waiting...</span></div><div class="card-body">Collecting responses from selected models...</div>`;
-        gridEl.appendChild(ult);
-        const ultStatus = ult.querySelector(".status");
-        const ultBody = ult.querySelector(".card-body");
-
-        const results = await Promise.all(active.map(async (m) => {
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML = `<div class="card-head"><span>${m.name}</span><span class="status run">Thinking...</span></div><div class="card-body">...</div>`;
-          gridEl.appendChild(card);
-          const st = card.querySelector(".status");
-          const bd = card.querySelector(".card-body");
-          const t0 = performance.now();
-          try {
-            const text = await askModel(m, prompt, apiKey);
-            st.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}s`;
-            st.className = "status ok";
-            bd.textContent = text;
-            return { name: m.name, ok: true, text };
-          } catch (e) {
-            st.textContent = "Error";
-            st.className = "status err";
-            bd.textContent = e.message;
-            return { name: m.name, ok: false, text: "" };
-          }
-        }));
-
-        ultStatus.textContent = "Synthesizing...";
-        try {
-          const judgeId = getVal(JUDGE_STORAGE) || "anthropic/claude-3.5-sonnet";
-          ultBody.textContent = await synthesize(prompt, results, apiKey, judgeId);
-          ultStatus.textContent = "Done";
-          ultStatus.className = "status ok";
-        } catch (e) {
-          ultBody.textContent = e.message;
-          ultStatus.textContent = "Error";
-          ultStatus.className = "status err";
-        }
-
-        sendBtn.disabled = false;
-      };
-
-      promptInput.addEventListener("input", function () {
-        promptInput.style.height = "auto";
-        promptInput.style.height = Math.min(promptInput.scrollHeight, 110) + "px";
-      });
-
-      promptInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          window.__kumarRun();
-        }
-      });
-
-      syncKeyBtn();
-      renderChips();
-      setDiag("JS ready");
-    })();
+    const mode = localStorage.getItem("hub_mode") || "worker";
+    const ready = mode === "direct" ? !!localStorage.getItem("hub_or_key") : (!!localStorage.getItem("hub_url") && !!localStorage.getItem("hub_key"));
+    if (!ready) toggleSettings();
   </script>
 </body>
 </html>
