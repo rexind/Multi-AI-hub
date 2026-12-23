@@ -3,1546 +3,435 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Multi-AI Hub" />
-  <meta name="theme-color" content="#0b0d12" />
-  <title>Multi-AI Hub — Real AI Workspace</title>
+  <title>All-AI Compare</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --surface-2: #1a2030;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
+      --bg: #0f1117;
+      --surface: #181b25;
+      --surface-2: #222634;
+      --border: #2c3144;
+      --text: #e8ecf4;
       --muted: #98a2b3;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --success: #10b981;
-      --warn: #f59e0b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
       --danger: #ef4444;
-      --safe-top: env(safe-area-inset-top, 0px);
+      --success: #22c55e;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100dvh;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
 
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
-      position: relative;
-    }
-
-    /* Top Bar */
-    .topbar {
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(19, 23, 34, 0.94);
-      backdrop-filter: blur(14px);
+      padding: 12px 16px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      gap: 8px;
-      z-index: 15;
+      flex-shrink: 0;
     }
 
-    .top-actions {
+    header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-actions {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .icon-btn {
+    .btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 11px;
+      border-radius: 8px;
+      padding: 6px 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      touch-action: manipulation;
     }
 
-    .icon-btn.primary {
+    .btn-primary {
       background: var(--accent);
-      border-color: transparent;
+      border-color: var(--accent);
       color: #fff;
     }
 
-    .title-wrap {
-      text-align: center;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .title-wrap h1 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .title-wrap span {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* AI Selector Strip */
-    .ai-strip {
+    .model-bar {
       display: flex;
-      gap: 8px;
-      padding: 10px 14px;
-      overflow-x: auto;
+      gap: 6px;
+      padding: 8px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      scrollbar-width: none;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
     }
 
-    .ai-strip::-webkit-scrollbar {
-      display: none;
-    }
+    .model-bar::-webkit-scrollbar { display: none; }
 
-    .ai-pill {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
+    .chip {
+      display: flex;
       align-items: center;
       gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
       white-space: nowrap;
-      transition: all 0.15s ease;
-      touch-action: manipulation;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .ai-pill.active {
-      background: var(--accent-soft);
-      color: var(--text);
+    .chip.active {
+      background: rgba(99, 102, 241, 0.2);
       border-color: var(--accent);
+      color: var(--text);
     }
 
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #64748b;
     }
 
-    .dot.live {
-      background: var(--success);
-    }
-
-    .dot.loading {
-      background: var(--warn);
-      animation: pulse 1s infinite;
-    }
-
-    .dot.error {
-      background: var(--danger);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    /* Mode Bar */
-    .mode-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 14px;
-      background: rgba(19, 23, 34, 0.72);
-      border-bottom: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .mode-chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .mode-chip.on {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
-    }
-
-    .mode-hint {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Main Content Stage */
-    .stage {
+    main {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
+      align-content: start;
     }
 
-    .setup-banner {
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-      line-height: 1.4;
-    }
-
-    .prompt-banner {
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .prompt-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .prompt-text {
-      margin: 0;
-      font-size: 14.5px;
-      line-height: 1.45;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .response-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      overflow: hidden;
+      min-height: 180px;
     }
 
     .card-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .ai-meta {
-      display: flex;
       align-items: center;
-      gap: 8px;
-    }
-
-    .ai-name {
-      font-size: 15px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .badge {
+    .status {
       font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      font-weight: 600;
+      font-weight: 500;
+      color: var(--muted);
     }
 
-    .badge.off {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
-    }
+    .status.loading { color: var(--accent-hover); }
+    .status.done { color: var(--success); }
+    .status.error { color: var(--danger); }
 
-    .badge.err {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-    }
-
-    .copy-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .copy-btn.copied {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: var(--success);
-      color: #a7f3d0;
-    }
-
-    .response-body {
+    .card-body {
+      padding: 12px;
       font-size: 14px;
-      line-height: 1.62;
-      color: #e6ecf5;
+      line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
+      overflow-y: auto;
+      max-height: 360px;
     }
 
-    .sources-box {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
+    .card-body pre {
+      background: #0b0d13;
+      padding: 8px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 6px 0;
     }
 
-    .sources-box strong {
-      color: var(--text);
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 32px 18px;
-      color: var(--muted);
+    footer {
+      padding: 10px 12px calc(10px + var(--safe-bottom));
       background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-    }
-
-    .empty-state h2 {
-      margin: 0 0 8px;
-      color: var(--text);
-      font-size: 17px;
-    }
-
-    .empty-state p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-
-    /* Bottom Single Composer */
-    .composer {
+      border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
-      padding: 10px 14px;
-      background: rgba(19, 23, 34, 0.95);
-      border-top: 1px solid var(--border);
       align-items: flex-end;
+      flex-shrink: 0;
     }
 
-    .composer textarea {
+    textarea {
       flex: 1;
-      resize: none;
-      min-height: 42px;
-      max-height: 120px;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      resize: none;
+      max-height: 120px;
       outline: none;
+      font-family: inherit;
     }
 
-    .composer textarea:focus {
-      border-color: var(--accent);
-    }
+    textarea:focus { border-color: var(--accent); }
 
     .send-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      height: 42px;
-      touch-action: manipulation;
+      padding: 10px 16px;
+      font-size: 15px;
+      border-radius: 10px;
+      height: 44px;
     }
 
-    /* Drawer & Modal */
-    .backdrop {
+    .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
       display: none;
-      z-index: 30;
-    }
-
-    .backdrop.open {
-      display: block;
-    }
-
-    .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: min(82vw, 320px);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
-      transform: translateX(-100%);
-      transition: transform 0.2s ease;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-head {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-
-    .drawer-head h2 {
-      margin: 0;
-      font-size: 15px;
-    }
-
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .history-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: left;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .history-item.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .history-item .h-title {
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .history-item .h-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    /* API Keys Modal */
-    .modal {
-      position: fixed;
-      inset: calc(16px + var(--safe-top)) 12px calc(16px + var(--safe-bottom)) 12px;
-      max-width: 520px;
-      margin: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      justify-content: center;
       padding: 16px;
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
+      z-index: 100;
     }
 
-    .modal.open {
-      display: flex;
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
     }
 
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .modal h2 { font-size: 16px; margin-bottom: 10px; }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+    .modal label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
 
-    .modal-head h2 {
-      margin: 0;
+    .modal input {
+      width: 100%;
+      padding: 10px;
       font-size: 16px;
-    }
-
-    .modal-note {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-    }
-
-    .key-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .key-group label {
-      font-size: 12.5px;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .key-group label span {
-      font-size: 11px;
-      font-weight: 500;
-      color: #6ee7b7;
-    }
-
-    .key-group input {
       background: var(--surface-2);
-      border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      outline: none;
+      margin-bottom: 14px;
     }
 
-    .key-group input:focus {
-      border-color: var(--accent);
-    }
-
-    .modal-footer {
+    .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      padding-top: 6px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="top-actions">
-        <button class="icon-btn" id="historyBtn" type="button">History</button>
-        <button class="icon-btn" id="keysBtn" type="button">Keys</button>
-      </div>
-      <div class="title-wrap">
-        <h1>Multi-AI Hub</h1>
-        <span id="threadSubtitle">New Chat</span>
-      </div>
-      <button class="icon-btn primary" id="newChatBtn" type="button">+ New</button>
-    </header>
 
-    <!-- AI Selector Strip -->
-    <nav class="ai-strip" id="aiStrip" aria-label="Select AI Model"></nav>
-
-    <!-- Prompt Format Mode Bar -->
-    <div class="mode-bar">
-      <button class="mode-chip on" id="movieModeBtn" type="button">Movie Fix Mode: ON</button>
-      <span class="mode-hint" id="movieModeHint">Input: Movie, Year, Language</span>
+  <header>
+    <h1>All-AI Compare</h1>
+    <div class="header-actions">
+      <button class="btn" id="clearBtn">Clear</button>
+      <button class="btn" id="settingsBtn">API Key</button>
     </div>
+  </header>
 
-    <!-- Main Response Stage -->
-    <main class="stage" id="stage"></main>
+  <div class="model-bar" id="modelBar"></div>
 
-    <!-- Single Chat Input Composer -->
-    <form class="composer" id="composerForm">
-      <textarea id="promptInput" rows="1" placeholder="Enter Movie, Year, Language (e.g., The Flash, 2023, English)..." required></textarea>
-      <button class="send-btn" type="submit">Ask All</button>
-    </form>
+  <main id="grid">
+    <div class="empty-state">
+      Tap <strong>API Key</strong> to add your OpenRouter key, pick your models above, and ask one question to compare them all at once.
+    </div>
+  </main>
+
+  <footer>
+    <textarea id="promptInput" rows="1" placeholder="Ask all selected AIs..."></textarea>
+    <button class="btn btn-primary send-btn" id="sendBtn">Send</button>
+  </footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>OpenRouter API Key</h2>
+      <p>Your key is saved only in this browser's localStorage and sent directly to OpenRouter. Never commit your real key into GitHub.</p>
+      <label for="apiKeyInput">API Key (sk-or-v1-...)</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-or-v1-..." autocomplete="off" />
+      <div class="modal-actions">
+        <button class="btn" id="closeModalBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveKeyBtn">Save</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Shared Backdrop -->
-  <div class="backdrop" id="backdrop"></div>
-
-  <!-- Chat History Drawer -->
-  <aside class="drawer" id="drawer" aria-label="Chat History">
-    <div class="drawer-head">
-      <h2>Chat History</h2>
-      <button class="icon-btn" id="closeDrawerBtn" type="button">Close</button>
-    </div>
-    <div class="history-list" id="historyList"></div>
-  </aside>
-
-  <!-- API Keys Settings Modal -->
-  <section class="modal" id="keysModal" aria-label="API Keys Settings">
-    <div class="modal-head">
-      <h2>Connect Free & Direct AIs</h2>
-      <button class="icon-btn" id="closeKeysBtn" type="button">Close</button>
-    </div>
-    <div class="modal-note">
-      Your saved keys stay untouched in <code>localStorage</code>. Free auto-routing helps tabs respond reliably without needing paid credits on every provider.
-    </div>
-
-    <div class="key-group">
-      <label for="key_gemini">Gemini (U) <span>Free key: aistudio.google.com</span></label>
-      <input id="key_gemini" type="password" placeholder="AIzaSy..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_groq">Groq (Fast AI) <span>Free key: console.groq.com</span></label>
-      <input id="key_groq" type="password" placeholder="gsk_..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_openrouter">OpenRouter (Free Router) <span>Free key: openrouter.ai</span></label>
-      <input id="key_openrouter" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_chatgpt">ChatGPT (Optional Direct) <span>Falls back to free models</span></label>
-      <input id="key_chatgpt" type="password" placeholder="sk-proj-..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_claude">Claude (Optional Direct) <span>Falls back to free models</span></label>
-      <input id="key_claude" type="password" placeholder="sk-ant-..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_deepseek">DeepSeek (Optional Direct) <span>Falls back to free models</span></label>
-      <input id="key_deepseek" type="password" placeholder="sk-..." autocomplete="off" />
-    </div>
-
-    <div class="key-group">
-      <label for="key_perplexity">Perplexity (Optional Direct) <span>Falls back to free models</span></label>
-      <input id="key_perplexity" type="password" placeholder="pplx-..." autocomplete="off" />
-    </div>
-
-    <div class="modal-footer">
-      <button class="icon-btn" id="cancelKeysBtn" type="button">Cancel</button>
-      <button class="icon-btn primary" id="saveKeysBtn" type="button">Save Keys</button>
-    </div>
-  </section>
-
   <script>
-    const QUALITY_COACH_SYSTEM =
-      "You are a sharp, helpful, well-structured AI assistant. Give clear, direct, accurate answers right away. " +
-      "Use clean headings or short bullet points when comparing options or explaining steps, keep prose crisp and engaging, " +
-      "and avoid unnecessary fluff.";
-
-    const AI_MODELS = [
-      {
-        id: "gemini",
-        name: "Gemini (U)",
-        keyField: "gemini",
-        modelLabel: "gemini-3.5-flash-lite",
-        sources: "Google Gemini API (Free Tier)",
-        stylePrompt: QUALITY_COACH_SYSTEM
-      },
-      {
-        id: "chatgpt",
-        name: "ChatGPT",
-        keyField: "chatgpt",
-        modelLabel: "gpt-4o-mini / free router",
-        sources: "OpenAI API / Live Free Models",
-        stylePrompt: QUALITY_COACH_SYSTEM + " Structure solutions cleanly with actionable points."
-      },
-      {
-        id: "claude",
-        name: "Claude",
-        keyField: "claude",
-        modelLabel: "claude-3.5-sonnet / free router",
-        sources: "Anthropic API / Live Free Models",
-        stylePrompt: QUALITY_COACH_SYSTEM + " Explain trade-offs and nuances thoughtfully."
-      },
-      {
-        id: "groq",
-        name: "Grok",
-        keyField: "groq",
-        modelLabel: "groq free / live free router",
-        sources: "Groq Free Tier + Live Free Router",
-        stylePrompt: QUALITY_COACH_SYSTEM + " Be crisp, direct, and high-signal."
-      },
-      {
-        id: "deepseek",
-        name: "DeepSeek",
-        keyField: "deepseek",
-        modelLabel: "deepseek-chat / free router",
-        sources: "DeepSeek API / Live Free Models",
-        stylePrompt: QUALITY_COACH_SYSTEM + " Break down technical and logical steps clearly."
-      },
-      {
-        id: "perplexity",
-        name: "Perplexity",
-        keyField: "perplexity",
-        modelLabel: "sonar / free router",
-        sources: "Perplexity API / Live Free Models",
-        stylePrompt: QUALITY_COACH_SYSTEM + " Focus on clear key facts, takeaways, and verifiable details."
-      },
-      {
-        id: "openrouter",
-        name: "OpenRouter",
-        keyField: "openrouter",
-        modelLabel: "openrouter/free",
-        sources: "OpenRouter Live Free Models API",
-        stylePrompt: QUALITY_COACH_SYSTEM
-      }
+    const MODELS = [
+      { id: "openai/gpt-4o-mini", name: "ChatGPT", color: "#10a37f", enabled: true },
+      { id: "google/gemini-2.0-flash-001", name: "Gemini", color: "#4285f4", enabled: true },
+      { id: "anthropic/claude-3.5-sonnet", name: "Claude", color: "#d97757", enabled: true },
+      { id: "x-ai/grok-2-1212", name: "Grok", color: "#e5e7eb", enabled: true },
+      { id: "deepseek/deepseek-chat", name: "DeepSeek", color: "#3b82f6", enabled: true },
+      { id: "perplexity/sonar", name: "Perplexity", color: "#20b2aa", enabled: true }
     ];
 
-    // Keep exact existing keys so saved keys and threads are never affected
-    const STORAGE_KEY = "multi_ai_hub_live_v3";
-    const KEYS_STORAGE_KEY = "multi_ai_hub_keys_v3";
+    const STORAGE_KEY = "all_ai_openrouter_key";
+    const modelBar = document.getElementById("modelBar");
+    const grid = document.getElementById("grid");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const modal = document.getElementById("modal");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
 
-    let apiKeys = loadKeys();
-    let state = loadState();
-    let cachedGroqModels = null;
-    let cachedOpenRouterFreeModels = null;
-
-    function buildMovieAnalysisPrompt(rawInput) {
-      return (
-        'Analyze this movie entry for a YouTube channel: "' + rawInput + '".\n' +
-        'Understand the film, release year, era context, and language if provided. Respond using these exact 4 sections and keep every point clear and practical:\n\n' +
-        '1. Actual Story & Core Purpose / Director\'s Imagination:\n' +
-        '- Summarize the actual plot clearly.\n' +
-        '- State the core purpose and what the director/writers imagined or aimed to achieve.\n\n' +
-        '2. Why It Failed or Didn\'t Work Out:\n' +
-        '- Explain the main story, execution, era/timing, audience, or box-office reasons it didn\'t click in its release period.\n\n' +
-        '3. What Can Be Made to Make This a Success <Who Can Do What?>:\n' +
-        '- Give concrete actions by role (Director/Writer, Lead/Cast, VFX/Technical/Music team, Studio/Marketing/Producer).\n\n' +
-        '4. At Least 5 Points to Make It a Better Movie:\n' +
-        '- Provide at least 5 specific, actionable creative, pacing, character, or execution improvements tailored to that film and era.'
-      );
-    }
-
-    function formatOutgoingPrompt(rawText) {
-      if (state.movieMode !== false) {
-        return buildMovieAnalysisPrompt(rawText);
-      }
-      return rawText;
-    }
-
-    function loadKeys() {
-      try {
-        return JSON.parse(localStorage.getItem(KEYS_STORAGE_KEY) || "{}");
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveKeysToStorage(newKeys) {
-      apiKeys = newKeys;
-      try {
-        localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(apiKeys));
-      } catch (_) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.threads) && parsed.threads.length > 0) {
-            if (typeof parsed.movieMode !== "boolean") {
-              parsed.movieMode = true;
-            }
-            return parsed;
-          }
-        }
-      } catch (_) {}
-      const initialThread = createEmptyThread("New Chat");
-      return {
-        activeThreadId: initialThread.id,
-        selectedAiId: "gemini",
-        movieMode: true,
-        threads: [initialThread]
-      };
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (_) {}
-    }
-
-    function createEmptyThread(title) {
-      return {
-        id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title: title || "New Chat",
-        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        turns: []
-      };
-    }
-
-    function getActiveThread() {
-      return state.threads.find(function(t) { return t.id === state.activeThreadId; }) || state.threads[0];
-    }
-
-    function hasAnyKey() {
-      return Object.values(apiKeys).some(function(v) {
-        return typeof v === "string" && v.trim().length > 0;
+    function renderChips() {
+      modelBar.innerHTML = "";
+      MODELS.forEach((m, idx) => {
+        const chip = document.createElement("button");
+        chip.className = "chip" + (m.enabled ? " active" : "");
+        chip.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
+        chip.onclick = () => {
+          MODELS[idx].enabled = !MODELS[idx].enabled;
+          renderChips();
+        };
+        modelBar.appendChild(chip);
       });
     }
 
-    function canModelRun(model) {
-      const directKey = (apiKeys[model.keyField] || "").trim();
-      const orKey = (apiKeys.openrouter || "").trim();
-      const groqKey = (apiKeys.groq || "").trim();
-      const gemKey = (apiKeys.gemini || "").trim();
-      if (directKey) return true;
-      if (["groq", "claude", "perplexity", "chatgpt", "deepseek"].indexOf(model.id) !== -1 && (orKey || groqKey || gemKey)) {
-        return true;
-      }
-      return false;
+    function openSettings() {
+      apiKeyInput.value = localStorage.getItem(STORAGE_KEY) || "";
+      modal.classList.add("open");
     }
 
-    function buildConversationMessages(thread, currentEffectivePrompt, systemInstruction, modelId) {
-      const msgs = [];
-      if (systemInstruction) {
-        msgs.push({ role: "system", content: systemInstruction });
-      }
-      const targetModelId = modelId || state.selectedAiId;
-      const priorTurns = thread.turns.filter(function(t) {
-        return (t.effectivePrompt || t.prompt) !== currentEffectivePrompt;
-      }).slice(-2);
-      priorTurns.forEach(function(t) {
-        msgs.push({ role: "user", content: t.prompt });
-        const existingResp = t.responses && t.responses[targetModelId];
-        if (existingResp && existingResp.status === "live" && existingResp.text) {
-          msgs.push({ role: "assistant", content: existingResp.text.slice(0, 600) });
-        }
-      });
-      msgs.push({ role: "user", content: currentEffectivePrompt });
-      return msgs;
-    }
+    settingsBtn.onclick = openSettings;
+    closeModalBtn.onclick = () => modal.classList.remove("open");
+    saveKeyBtn.onclick = () => {
+      localStorage.setItem(STORAGE_KEY, apiKeyInput.value.trim());
+      modal.classList.remove("open");
+    };
 
-    async function fetchWithTimeout(url, options, timeoutMs) {
-      const controller = new AbortController();
-      const timer = setTimeout(function() { controller.abort(); }, timeoutMs || 15000);
+    clearBtn.onclick = () => {
+      grid.innerHTML = `<div class="empty-state">Cleared. Enter a new prompt below.</div>`;
+    };
+
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 120) + "px";
+    });
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    });
+
+    sendBtn.onclick = sendPrompt;
+
+    async function queryModel(model, prompt, apiKey, statusEl, bodyEl) {
+      const start = performance.now();
       try {
-        const res = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
-        return res;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "All-AI Compare"
+          },
+          body: JSON.stringify({
+            model: model.id,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
 
-    async function callOpenAICompatibleWithFallback(url, headers, candidateModels, messages, maxTokens) {
-      let lastError = "Unknown error";
-      for (let i = 0; i < candidateModels.length; i++) {
-        const modelName = candidateModels[i];
-        try {
-          const res = await fetchWithTimeout(
-            url,
-            {
-              method: "POST",
-              headers: headers,
-              body: JSON.stringify({
-                model: modelName,
-                messages: messages,
-                max_tokens: maxTokens || 950
-              })
-            },
-            15000
-          );
-          const data = await res.json();
-          if (res.ok) {
-            return { data: data, usedModel: modelName };
-          }
-          const msg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-          lastError = msg;
-          const lower = msg.toLowerCase();
-          if (
-            lower.includes("does not exist") ||
-            lower.includes("not found") ||
-            lower.includes("not available") ||
-            lower.includes("decommissioned") ||
-            lower.includes("no endpoints found") ||
-            lower.includes("provider returned error") ||
-            lower.includes("rate limit") ||
-            res.status === 404 ||
-            res.status === 429 ||
-            res.status === 502 ||
-            res.status === 503
-          ) {
-            continue;
-          }
-          throw new Error(msg);
-        } catch (err) {
-          lastError = err.name === "AbortError" ? ("Timed out on " + modelName) : err.message;
-          if (i < candidateModels.length - 1) continue;
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
         }
-      }
-      throw new Error(lastError);
-    }
 
-    async function resolveGroqModels(key) {
-      if (cachedGroqModels) return cachedGroqModels;
-      const defaults = ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "qwen/qwen3-32b", "llama-3.3-70b-versatile"];
-      try {
-        const res = await fetchWithTimeout(
-          "https://api.groq.com/openai/v1/models",
-          { headers: { "Authorization": "Bearer " + key } },
-          8000
-        );
-        if (!res.ok) return defaults;
         const data = await res.json();
-        const list = (data && data.data) || [];
-        const chatIds = list
-          .map(function(m) { return m.id; })
-          .filter(function(id) {
-            return id && !id.includes("whisper") && !id.includes("guard") && !id.includes("tts") && !id.includes("playai");
-          });
-        if (chatIds.length > 0) {
-          const preferred = ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "qwen/qwen3-32b", "llama-3.3-70b-versatile"];
-          const ordered = [];
-          preferred.forEach(function(p) {
-            if (chatIds.indexOf(p) !== -1) ordered.push(p);
-          });
-          chatIds.forEach(function(id) {
-            if (ordered.indexOf(id) === -1) ordered.push(id);
-          });
-          cachedGroqModels = ordered.slice(0, 5);
-          return cachedGroqModels;
-        }
-      } catch (_) {}
-      return defaults;
-    }
-
-    async function resolveOpenRouterFreeModels(orKey, tabHint) {
-      const baseRouter = ["openrouter/free"];
-      if (!cachedOpenRouterFreeModels) {
-        try {
-          const res = await fetchWithTimeout(
-            "https://openrouter.ai/api/v1/models",
-            { headers: { "Authorization": "Bearer " + orKey } },
-            8000
-          );
-          if (res.ok) {
-            const data = await res.json();
-            const models = (data && data.data) || [];
-            const freeIds = models
-              .filter(function(m) {
-                const id = (m && m.id) || "";
-                const pPrompt = m && m.pricing && m.pricing.prompt;
-                const pComp = m && m.pricing && m.pricing.completion;
-                const isZero = String(pPrompt) === "0" && String(pComp) === "0";
-                return id.endsWith(":free") || isZero;
-              })
-              .map(function(m) { return m.id; });
-            if (freeIds.length > 0) {
-              cachedOpenRouterFreeModels = freeIds;
-            }
-          }
-        } catch (_) {}
-      }
-
-      const pool = cachedOpenRouterFreeModels || [];
-      const ranked = ["openrouter/free"];
-
-      const keywordsByTab = {
-        groq: ["llama", "gemma", "qwen", "nemotron"],
-        claude: ["gemma", "nemotron", "qwen", "llama"],
-        perplexity: ["nemotron", "gemma", "qwen", "llama"],
-        chatgpt: ["gemma", "qwen", "nemotron", "llama"],
-        deepseek: ["nemotron", "qwen", "gemma", "llama"]
-      };
-      const hints = keywordsByTab[tabHint] || ["gemma", "nemotron", "qwen", "llama"];
-
-      hints.forEach(function(kw) {
-        pool.forEach(function(id) {
-          if (id.toLowerCase().indexOf(kw) !== -1 && ranked.indexOf(id) === -1 && ranked.length < 7) {
-            ranked.push(id);
-          }
-        });
-      });
-
-      pool.forEach(function(id) {
-        if (ranked.indexOf(id) === -1 && ranked.length < 8) {
-          ranked.push(id);
-        }
-      });
-
-      return ranked.length ? ranked : baseRouter;
-    }
-
-    async function runViaGeminiFree(gemKey, messages, modelLabelSuffix) {
-      const systemMsg = messages.find(function(m) { return m.role === "system"; });
-      const chatMsgs = messages.filter(function(m) { return m.role !== "system"; });
-      const contents = chatMsgs.map(function(m) {
-        return {
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }]
-        };
-      });
-      const geminiModels = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-      let lastErr = "Unknown Gemini error";
-      for (let i = 0; i < geminiModels.length; i++) {
-        const gm = geminiModels[i];
-        try {
-          const bodyPayload = {
-            contents: contents,
-            generationConfig: { maxOutputTokens: 1400 }
-          };
-          if (systemMsg && systemMsg.content) {
-            bodyPayload.systemInstruction = { parts: [{ text: systemMsg.content }] };
-          }
-          const res = await fetchWithTimeout(
-            "https://generativelanguage.googleapis.com/v1beta/models/" + gm + ":generateContent?key=" + encodeURIComponent(gemKey),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(bodyPayload)
-            },
-            15000
-          );
-          const data = await res.json();
-          if (res.ok) {
-            const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-            const reply = parts.map(function(p) { return p.text || ""; }).join("") || "No response returned.";
-            return {
-              status: "live",
-              text: reply,
-              usedModel: modelLabelSuffix ? (gm + modelLabelSuffix) : gm,
-              sources: "Google Gemini Free Tier"
-            };
-          }
-          const errMsg = (data && data.error && data.error.message) || ("HTTP " + res.status);
-          lastErr = errMsg;
-          if (errMsg.toLowerCase().includes("no longer available") || errMsg.toLowerCase().includes("not found") || res.status === 429) {
-            continue;
-          }
-          throw new Error(errMsg);
-        } catch (err) {
-          lastErr = err.name === "AbortError" ? ("Timed out on " + gm) : err.message;
-        }
-      }
-      throw new Error(lastErr);
-    }
-
-    async function runViaOpenRouterFree(orKey, tabHint, messages) {
-      const headers = {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + orKey,
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Multi-AI Hub"
-      };
-      const candidates = await resolveOpenRouterFreeModels(orKey, tabHint);
-      const result = await callOpenAICompatibleWithFallback(
-        "https://openrouter.ai/api/v1/chat/completions",
-        headers,
-        candidates,
-        messages,
-        950
-      );
-      const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
-      return {
-        status: "live",
-        text: reply,
-        usedModel: result.usedModel + " (Free)",
-        sources: "OpenRouter Free Models"
-      };
-    }
-
-    async function runViaGroqFree(groqKey, preferredModels, messages) {
-      const headers = {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + groqKey
-      };
-      const available = await resolveGroqModels(groqKey);
-      const combined = [];
-      preferredModels.forEach(function(m) {
-        if (available.indexOf(m) !== -1) combined.push(m);
-      });
-      available.forEach(function(m) {
-        if (combined.indexOf(m) === -1) combined.push(m);
-      });
-      const result = await callOpenAICompatibleWithFallback(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers,
-        combined,
-        messages,
-        950
-      );
-      const reply = (result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message && result.data.choices[0].message.content) || "No response returned.";
-      return {
-        status: "live",
-        text: reply,
-        usedModel: result.usedModel + " (Groq Free)",
-        sources: "Groq Free Tier"
-      };
-    }
-
-    async function callRealAI(model, thread, rawPrompt, effectivePrompt) {
-      const directKey = (apiKeys[model.keyField] || "").trim();
-      const orKey = (apiKeys.openrouter || "").trim();
-      const groqKey = (apiKeys.groq || "").trim();
-      const gemKey = (apiKeys.gemini || "").trim();
-
-      if (!canModelRun(model)) {
-        return {
-          status: "unconfigured",
-          text: "No key connected for " + model.name + " yet.\n\nTap \"Keys\" at the top left and add your free Gemini, Groq, or OpenRouter key.",
-          sources: "Not connected"
-        };
-      }
-
-      const styledMessages = buildConversationMessages(thread, effectivePrompt, model.stylePrompt, model.id);
-      const plainMessages = buildConversationMessages(thread, effectivePrompt, "", model.id);
-
-      try {
-        if (model.id === "gemini") {
-          return await runViaGeminiFree(directKey, styledMessages, "");
-        }
-
-        if (model.id === "openrouter") {
-          if (directKey) {
-            return await runViaOpenRouterFree(directKey, "openrouter", styledMessages);
-          }
-          if (groqKey) {
-            return await runViaGroqFree(groqKey, ["openai/gpt-oss-20b", "llama-3.1-8b-instant"], styledMessages);
-          }
-          if (gemKey) {
-            return await runViaGeminiFree(gemKey, styledMessages, " (Fallback)");
-          }
-        }
-
-        if (model.id === "groq") {
-          if (groqKey) {
-            try {
-              return await runViaGroqFree(groqKey, ["openai/gpt-oss-20b", "llama-3.1-8b-instant", "llama-3.3-70b-versatile"], styledMessages);
-            } catch (gErr) {
-              if (orKey) return await runViaOpenRouterFree(orKey, "groq", styledMessages);
-              if (gemKey) return await runViaGeminiFree(gemKey, styledMessages, " (Grok Mode)");
-              throw gErr;
-            }
-          }
-          if (orKey) return await runViaOpenRouterFree(orKey, "groq", styledMessages);
-          if (gemKey) return await runViaGeminiFree(gemKey, styledMessages, " (Grok Mode)");
-        }
-
-        if (directKey) {
-          try {
-            if (model.id === "claude") {
-              const res = await fetchWithTimeout(
-                "https://api.anthropic.com/v1/messages",
-                {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    "x-api-key": directKey,
-                    "anthropic-version": "2023-06-01",
-                    "anthropic-dangerous-direct-browser-access": "true"
-                  },
-                  body: JSON.stringify({
-                    model: "claude-3-5-sonnet-latest",
-                    max_tokens: 950,
-                    system: model.stylePrompt,
-                    messages: plainMessages
-                  })
-                },
-                15000
-              );
-              const data = await res.json();
-              if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
-              const contentArr = (data && data.content) || [];
-              const reply = contentArr.map(function(c) { return c.text || ""; }).join("") || "No response returned.";
-              return { status: "live", text: reply, usedModel: "claude-3-5-sonnet-latest", sources: "Anthropic Direct API" };
-            }
-
-            const directEndpoints = {
-              chatgpt: { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", src: "OpenAI Direct API" },
-              deepseek: { url: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", src: "DeepSeek Direct API" },
-              perplexity: { url: "https://api.perplexity.ai/chat/completions", model: "sonar", src: "Perplexity Direct API" }
-            };
-            const ep = directEndpoints[model.id];
-            const res = await fetchWithTimeout(
-              ep.url,
-              {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": "Bearer " + directKey
-                },
-                body: JSON.stringify({
-                  model: ep.model,
-                  messages: styledMessages,
-                  max_tokens: 950
-                })
-              },
-              15000
-            );
-            const data = await res.json();
-            if (!res.ok) throw new Error((data && data.error && data.error.message) || ("HTTP " + res.status));
-            const reply = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "No response returned.";
-            const citations = Array.isArray(data && data.citations) && data.citations.length
-              ? "\n\nSources:\n" + data.citations.map(function(u, i) { return (i + 1) + ". " + u; }).join("\n")
-              : "";
-            return { status: "live", text: reply + citations, usedModel: ep.model, sources: ep.src };
-          } catch (_) {}
-        }
-
-        if (orKey) {
-          try {
-            return await runViaOpenRouterFree(orKey, model.id, styledMessages);
-          } catch (_) {}
-        }
-        if (groqKey) {
-          try {
-            return await runViaGroqFree(groqKey, ["openai/gpt-oss-20b", "llama-3.1-8b-instant"], styledMessages);
-          } catch (_) {}
-        }
-        if (gemKey) {
-          return await runViaGeminiFree(gemKey, styledMessages, " (" + model.name + " Free)");
-        }
-
-        throw new Error("All free providers busy or missing key.");
+        const text = data.choices?.[0]?.message?.content || "No response returned.";
+        const secs = ((performance.now() - start) / 1000).toFixed(1);
+        statusEl.textContent = `${secs}s`;
+        statusEl.className = "status done";
+        bodyEl.textContent = text;
       } catch (err) {
-        return {
-          status: "error",
-          text: "Error from " + model.name + ": " + err.message,
-          sources: model.sources
-        };
+        statusEl.textContent = "Error";
+        statusEl.className = "status error";
+        bodyEl.textContent = err.message;
       }
     }
 
-    const aiStripEl = document.getElementById("aiStrip");
-    const stageEl = document.getElementById("stage");
-    const historyListEl = document.getElementById("historyList");
-    const drawerEl = document.getElementById("drawer");
-    const keysModalEl = document.getElementById("keysModal");
-    const backdropEl = document.getElementById("backdrop");
-    const threadSubtitleEl = document.getElementById("threadSubtitle");
-    const promptInputEl = document.getElementById("promptInput");
-    const movieModeBtnEl = document.getElementById("movieModeBtn");
-    const movieModeHintEl = document.getElementById("movieModeHint");
+    async function sendPrompt() {
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
 
-    function renderModeBar() {
-      const isMovieOn = state.movieMode !== false;
-      movieModeBtnEl.textContent = isMovieOn ? "Movie Fix Mode: ON" : "Movie Fix Mode: OFF";
-      movieModeBtnEl.className = "mode-chip" + (isMovieOn ? " on" : "");
-      movieModeHintEl.textContent = isMovieOn ? "Input: Movie, Year, Language" : "Standard direct prompt mode";
-      promptInputEl.placeholder = isMovieOn
-        ? "Movie, Year, Language (e.g., The Flash, 2023, English)..."
-        : "Ask once — sends to all connected AIs...";
-    }
-
-    function renderAiStrip() {
-      const thread = getActiveThread();
-      const latestTurn = thread.turns[thread.turns.length - 1];
-
-      aiStripEl.innerHTML = "";
-      AI_MODELS.forEach(function(model) {
-        const runnable = canModelRun(model);
-        const turnResp = latestTurn && latestTurn.responses && latestTurn.responses[model.id];
-        let dotClass = runnable ? "live" : "";
-        if (turnResp && turnResp.status === "loading") dotClass = "loading";
-        if (turnResp && turnResp.status === "error") dotClass = "error";
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ai-pill" + (state.selectedAiId === model.id ? " active" : "");
-        btn.innerHTML = '<span class="dot ' + dotClass + '"></span><span>' + model.name + '</span>';
-        btn.addEventListener("click", function() {
-          state.selectedAiId = model.id;
-          saveState();
-          renderAll();
-        });
-        aiStripEl.appendChild(btn);
-      });
-    }
-
-    function renderStage() {
-      const thread = getActiveThread();
-      const selectedModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; }) || AI_MODELS[0];
-      const connectedCount = AI_MODELS.filter(function(m) { return canModelRun(m); }).length;
-      threadSubtitleEl.textContent = thread.title + " • " + connectedCount + "/" + AI_MODELS.length + " Ready";
-
-      stageEl.innerHTML = "";
-
-      if (!hasAnyKey()) {
-        const banner = document.createElement("div");
-        banner.className = "setup-banner";
-        banner.innerHTML = '<div><strong>Connect free AI keys:</strong> Add your free Gemini, Groq, or OpenRouter key in Keys to power all tabs.</div><button class="icon-btn primary" type="button" id="bannerKeysBtn">Add Keys</button>';
-        banner.querySelector("#bannerKeysBtn").addEventListener("click", openKeysModal);
-        stageEl.appendChild(banner);
-      }
-
-      if (!thread.turns.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.innerHTML = '<h2>Movie Fix Multi-AI Workspace</h2><p>Enter <strong>Movie Name, Year, Language</strong> once below—every connected AI will return the 4-part analysis so you can compare and copy the best take.</p>';
-        stageEl.appendChild(empty);
+      const apiKey = localStorage.getItem(STORAGE_KEY);
+      if (!apiKey) {
+        openSettings();
         return;
       }
 
-      thread.turns.forEach(function(turn, idx) {
-        const resp = (turn.responses && turn.responses[selectedModel.id]) || {
-          status: "unconfigured",
-          text: "No response saved for " + selectedModel.name + ".",
-          sources: selectedModel.sources
-        };
+      const activeModels = MODELS.filter(m => m.enabled);
+      if (activeModels.length === 0) return;
 
-        const promptBox = document.createElement("div");
-        promptBox.className = "prompt-banner";
-        promptBox.innerHTML = '<div class="prompt-label">Your Prompt #' + (idx + 1) + '</div><p class="prompt-text">' + escapeHtml(turn.prompt) + '</p>';
+      grid.innerHTML = "";
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      sendBtn.disabled = true;
 
-        let badgeClass = "badge";
-        let badgeText = resp.usedModel || selectedModel.modelLabel;
-        if (resp.status === "loading") {
-          badgeText = "Thinking...";
-        } else if (resp.status === "unconfigured") {
-          badgeClass = "badge off";
-          badgeText = "No Key";
-        } else if (resp.status === "error") {
-          badgeClass = "badge err";
-          badgeText = "API Error";
-        }
-
-        const card = document.createElement("article");
-        card.className = "response-card";
-        card.innerHTML =
-          '<div class="card-header">' +
-            '<div class="ai-meta">' +
-              '<span class="ai-name">' + selectedModel.name + '</span>' +
-              '<span class="' + badgeClass + '">' + escapeHtml(badgeText) + '</span>' +
-            '</div>' +
-            '<button class="copy-btn" type="button">Copy</button>' +
-          '</div>' +
-          '<div class="response-body">' + escapeHtml(resp.text) + '</div>' +
-          '<div class="sources-box"><strong>Provider</strong>' + escapeHtml(resp.sources || selectedModel.sources) + '</div>';
-
-        const copyBtn = card.querySelector(".copy-btn");
-        copyBtn.addEventListener("click", async function() {
-          try {
-            await navigator.clipboard.writeText(resp.text);
-          } catch (_) {
-            const ta = document.createElement("textarea");
-            ta.value = resp.text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-          }
-          copyBtn.textContent = "Copied";
-          copyBtn.classList.add("copied");
-          setTimeout(function() {
-            copyBtn.textContent = "Copy";
-            copyBtn.classList.remove("copied");
-          }, 1400);
-        });
-
-        stageEl.appendChild(promptBox);
-        stageEl.appendChild(card);
+      const tasks = activeModels.map(model => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <span><span class="dot" style="background:${model.color};display:inline-block;margin-right:6px;"></span>${model.name}</span>
+            <span class="status loading">Thinking...</span>
+          </div>
+          <div class="card-body">Waiting for response...</div>
+        `;
+        grid.appendChild(card);
+        const statusEl = card.querySelector(".status");
+        const bodyEl = card.querySelector(".card-body");
+        return queryModel(model, prompt, apiKey, statusEl, bodyEl);
       });
 
-      stageEl.scrollTop = stageEl.scrollHeight;
+      await Promise.allSettled(tasks);
+      sendBtn.disabled = false;
     }
 
-    function renderHistory() {
-      historyListEl.innerHTML = "";
-      state.threads.forEach(function(thread) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "history-item" + (thread.id === state.activeThreadId ? " active" : "");
-        btn.innerHTML =
-          '<div class="h-title">' + escapeHtml(thread.title) + '</div>' +
-          '<div class="h-sub">' + thread.turns.length + ' prompt(s) • ' + escapeHtml(thread.updatedAt) + '</div>';
-        btn.addEventListener("click", function() {
-          state.activeThreadId = thread.id;
-          saveState();
-          closeOverlays();
-          renderAll();
-        });
-        historyListEl.appendChild(btn);
-      });
-    }
-
-    function renderAll() {
-      renderModeBar();
-      renderAiStrip();
-      renderStage();
-      renderHistory();
-    }
-
-    function openDrawer() {
-      drawerEl.classList.add("open");
-      backdropEl.classList.add("open");
-    }
-
-    function openKeysModal() {
-      AI_MODELS.forEach(function(m) {
-        const input = document.getElementById("key_" + m.keyField);
-        if (input) input.value = apiKeys[m.keyField] || "";
-      });
-      keysModalEl.classList.add("open");
-      backdropEl.classList.add("open");
-    }
-
-    function closeOverlays() {
-      drawerEl.classList.remove("open");
-      keysModalEl.classList.remove("open");
-      backdropEl.classList.remove("open");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    movieModeBtnEl.addEventListener("click", function() {
-      state.movieMode = !(state.movieMode !== false);
-      saveState();
-      renderModeBar();
-    });
-
-    document.getElementById("historyBtn").addEventListener("click", openDrawer);
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeOverlays);
-    document.getElementById("keysBtn").addEventListener("click", openKeysModal);
-    document.getElementById("closeKeysBtn").addEventListener("click", closeOverlays);
-    document.getElementById("cancelKeysBtn").addEventListener("click", closeOverlays);
-    backdropEl.addEventListener("click", closeOverlays);
-
-    document.getElementById("saveKeysBtn").addEventListener("click", function() {
-      const updated = {};
-      AI_MODELS.forEach(function(m) {
-        const input = document.getElementById("key_" + m.keyField);
-        updated[m.keyField] = input ? input.value.trim() : "";
-      });
-      cachedGroqModels = null;
-      cachedOpenRouterFreeModels = null;
-      saveKeysToStorage(updated);
-
-      const currentModel = AI_MODELS.find(function(m) { return m.id === state.selectedAiId; });
-      if (currentModel && !canModelRun(currentModel)) {
-        const firstLive = AI_MODELS.find(function(m) { return canModelRun(m); });
-        if (firstLive) state.selectedAiId = firstLive.id;
-      }
-
-      saveState();
-      closeOverlays();
-      renderAll();
-    });
-
-    document.getElementById("newChatBtn").addEventListener("click", function() {
-      const fresh = createEmptyThread("New Chat");
-      state.threads.unshift(fresh);
-      state.activeThreadId = fresh.id;
-      saveState();
-      renderAll();
-      promptInputEl.focus();
-    });
-
-    document.getElementById("composerForm").addEventListener("submit", async function(e) {
-      e.preventDefault();
-      const rawText = promptInputEl.value.trim();
-      if (!rawText) return;
-
-      const effectivePrompt = formatOutgoingPrompt(rawText);
-      const thread = getActiveThread();
-      if (thread.turns.length === 0) {
-        thread.title = rawText.slice(0, 34);
-      }
-      thread.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-      const initialResponses = {};
-      AI_MODELS.forEach(function(model) {
-        initialResponses[model.id] = canModelRun(model)
-          ? { status: "loading", text: "Asking " + model.name + "...", sources: model.sources }
-          : {
-              status: "unconfigured",
-              text: "No key connected for " + model.name + " yet.\n\nTap \"Keys\" at the top left and add your free Gemini, Groq, or OpenRouter key.",
-              sources: "Not connected"
-            };
-      });
-
-      const turn = {
-        prompt: rawText,
-        effectivePrompt: effectivePrompt,
-        responses: initialResponses
-      };
-      thread.turns.push(turn);
-      promptInputEl.value = "";
-      promptInputEl.style.height = "auto";
-      saveState();
-      renderAll();
-
-      const orderedModels = AI_MODELS.slice().sort(function(a, b) {
-        if (a.id === state.selectedAiId) return -1;
-        if (b.id === state.selectedAiId) return 1;
-        if (a.id === "gemini") return -1;
-        if (b.id === "gemini") return 1;
-        return 0;
-      });
-
-      await Promise.all(
-        orderedModels.map(async function(model) {
-          if (!canModelRun(model)) return;
-          const result = await callRealAI(model, thread, rawText, effectivePrompt);
-          turn.responses[model.id] = result;
-          saveState();
-          renderAll();
-        })
-      );
-    });
-
-    promptInputEl.addEventListener("input", function() {
-      promptInputEl.style.height = "auto";
-      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 120) + "px";
-    });
-
-    renderAll();
+    renderChips();
   </script>
 </body>
 </html>
